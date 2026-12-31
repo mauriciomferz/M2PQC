@@ -105,4 +105,4 @@ Reproducible from this repository (see the qualification commands above):
 ## Status
 
 Local release **v0.3.0**, packaged and checksum verified, not published to any package
-registry. Private repository; ask before redistributing.
+registry. Private repository, proprietary license; see `LICENSE`.

@@ -1,0 +1,25 @@
+Copyright (c) 2026 mauriciomferz. All rights reserved.
+
+PROPRIETARY AND CONFIDENTIAL
+
+This software and its associated documentation files (the "Software") are the
+exclusive property of the copyright holder.
+
+Permission is NOT granted to use, copy, modify, merge, publish, distribute,
+sublicense, or sell copies of the Software, in whole or in part, without the
+prior express written permission of the copyright holder.
+
+Access to this repository, whether granted deliberately or incidentally, does
+not constitute a license of any kind. Any use of the Software without such
+written permission is strictly prohibited and may result in legal action.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+Third party components included in this repository (for example the CryptoScan
+engine under toolkit/engine/cryptoscan/) remain under their own licenses; see
+toolkit/CREDITS.md for attribution.
