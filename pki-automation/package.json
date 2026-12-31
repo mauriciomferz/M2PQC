@@ -1,0 +1,48 @@
+{
+  "name": "@m2pqc/pki-automation",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Separate ACME, cert-manager, OCSP, public-trust, and PQC X.509 qualification component",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=26.0.0"
+  },
+  "bin": {
+    "m2pqc-pki-qualify": "dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist/",
+    "src/",
+    "profiles/",
+    "tests/",
+    "qualification/output/",
+    "tsconfig.json",
+    "npm-shrinkwrap.json",
+    "ARCHITECTURE.md",
+    "QUALIFICATION_RUNBOOK.md",
+    "SECURITY_AND_LIMITATIONS.md",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "qualify": "npm run build && node dist/cli.js qualify --out qualification/output",
+    "ci": "npm test && npm run qualify && npm audit --omit=dev"
+  },
+  "dependencies": {
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "@noble/post-quantum": "0.8.1",
+    "@types/node": "^26.0.0",
+    "typescript": "~5.9.3"
+  }
+}

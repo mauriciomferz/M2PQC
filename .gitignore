@@ -1,0 +1,54 @@
+# Runtime state and local credentials
+**/.env
+**/.env.*
+!**/.env.example
+**/var/
+# Runtime qualification output is ignored, but the pinned input vectors and
+# validated public app evidence must remain versionable for clean CI checkouts.
+**/qualification/
+!toolkit/qualification/
+toolkit/qualification/*
+!toolkit/qualification/vectors/
+toolkit/qualification/vectors/*
+!toolkit/qualification/vectors/nist-acvp.json
+!app/public/qualification/
+app/public/qualification/*
+!app/public/qualification/*.json
+**/evidence/
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+
+# Dependency, build, and cache output
+.runtime/
+release/
+**/node_modules/
+**/dist/
+**/build/
+**/.venv/
+**/__pycache__/
+**/*.py[cod]
+**/*.egg-info/
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+**/.coverage
+.DS_Store
+
+# Local validation runs, QA renders, and demo output (regenerable)
+/m2pqc-agility-large-validation/
+/m2pqc-results-enobufs-validation/
+/m2pqc-enobufs-validation-config.json
+/m2pqc-pki
+/product-brief-qa/
+/pki-automation-installed/
+/pki-automation-installed-*/
+/app/verification/
+**/m2pqc-results/
+**/m2pqc-agility/
+**/demo-output/
+*.log
+
+# Engine binary is built from source: toolkit/engine/cryptoscan (Go)
+toolkit/bin/cryptoscan

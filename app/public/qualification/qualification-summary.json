@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "result": "PASS",
+  "generatedAt": "2026-12-31T16:36:01.677Z",
+  "knownAnswer": {
+    "total": 153,
+    "keyGeneration": 18,
+    "kemDecapsulation": 105,
+    "signatureVerification": 30,
+    "acceptedSignatures": 15,
+    "rejectedSignatures": 15
+  },
+  "interoperability": {
+    "profiles": 8,
+    "mlKemProfiles": 3,
+    "mlDsaProfiles": 3,
+    "slhDsaProfiles": 2,
+    "twoWayOperations": 16
+  },
+  "productionApproval": false,
+  "cmvpValidationClaim": "none",
+  "hsmKeyCustodyClaim": "none"
+}

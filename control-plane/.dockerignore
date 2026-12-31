@@ -1,0 +1,8 @@
+*
+!pyproject.toml
+!README.md
+!config/
+!config/policy.json
+!src/
+!src/**
+!.gitignore

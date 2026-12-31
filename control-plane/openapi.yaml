@@ -1,0 +1,1912 @@
+openapi: 3.1.0
+info:
+  title: M2PQC Continuity Plane API
+  version: 0.1.0
+  description: |-
+    Proposed contract for the private M2PQC signing and certificate control plane.
+    This specification is not evidence of an implemented or deployed service.
+
+    Authentication alternatives are OpenID Connect for administrators or short-lived
+    workload identity combined with mTLS for workloads. Tenant and environment are
+    always derived from authenticated identity and checked against requested scope.
+    Health endpoints are unauthenticated and intentionally expose no sensitive detail.
+
+    Signing and certificate creation/action endpoints require Idempotency-Key. A key is scoped to the
+    authenticated actor and operation. Reusing it with a different canonical request
+    returns 409. Mutating existing signing and certificate resources requires If-Match
+    with the current version; a stale entity tag returns 412. State conflicts return 409.
+    PQC token issuance intentionally has no idempotent replay because raw bearer tokens
+    are never stored. Token revocation requires If-Match; verification is consuming and
+    a repeated verification returns 409 TOKEN_REPLAYED.
+
+    All timestamps are UTC RFC 3339. Digests are lowercase hex. Base64 fields use
+    standard padded base64. No endpoint returns private keys, HSM credentials, or
+    ordinary online root-key operations. Algorithm profiles are server-controlled,
+    immutable, versioned bundles; a client cannot request algorithm fallback.
+  license:
+    name: Proprietary
+servers:
+  - url: /
+    description: Deployment-relative private API endpoint
+tags:
+  - name: tokens
+  - name: signing
+  - name: certificates
+  - name: policy
+  - name: transparency
+  - name: audit
+  - name: health
+security:
+  - oidc: []
+  - workloadIdentity: []
+    mutualTLS: []
+paths:
+  /v1/signing-requests:
+    post:
+      tags: [signing]
+      operationId: createSigningRequest
+      summary: Create a provenance-bound signing request
+      description: |-
+        Returns 202 because approval, artifact resolution, HSM use, independent
+        verification, and evidence publication are asynchronous. The server resolves
+        only allowlisted artifact sources and recomputes the digest before signing.
+        The response requestHash binds every security-relevant input.
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SigningRequestCreate'
+      responses:
+        '202':
+          description: Request accepted into the signing state machine
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            ETag:
+              $ref: '#/components/headers/EntityTag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SigningRequest'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          description: Declared artifact or request metadata exceeds policy limits
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /v1/signing-requests/{id}:
+    get:
+      tags: [signing]
+      operationId: getSigningRequest
+      summary: Get signing request state
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+        - $ref: '#/components/parameters/RequestId'
+      responses:
+        '200':
+          description: Current request state
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            ETag:
+              $ref: '#/components/headers/EntityTag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SigningRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /v1/signing-requests/{id}/approvals:
+    post:
+      tags: [signing]
+      operationId: decideSigningRequest
+      summary: Approve or reject an exact signing request version
+      description: |-
+        Approval is valid only for expectedRequestHash and expectedVersion. Policy
+        decides requester/approver separation and the number of distinct human
+        approvers. Approval never authorizes a later artifact, profile, environment,
+        provenance, or policy generation. Re-evaluation occurs immediately before HSM use.
+      security:
+        - oidc: []
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApprovalCreate'
+      responses:
+        '200':
+          description: Decision recorded and current request returned
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            ETag:
+              $ref: '#/components/headers/EntityTag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SigningRequest'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /v1/signing-requests/{id}/cancellation:
+    post:
+      tags: [signing]
+      operationId: cancelSigningRequest
+      summary: Cancel signing before key use becomes irreversible
+      description: Cancellation after signing begins requires reconciliation and may return 409.
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancellationRequest'
+      responses:
+        '200':
+          description: Cancellation state returned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SigningRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /v1/signing-requests/{id}/receipt:
+    get:
+      tags: [signing]
+      operationId: getSigningReceipt
+      summary: Get an evidence-backed verification receipt
+      description: A receipt exists only after independent verification and required transparency evidence. Stale evidence is explicitly labeled.
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+        - $ref: '#/components/parameters/RequestId'
+      responses:
+        '200':
+          description: Verification receipt
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VerificationReceipt'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /v1/certificate-requests:
+    post:
+      tags: [certificates]
+      operationId: createCertificateRequest
+      summary: Request policy-controlled certificate issuance
+      description: |-
+        The public key and proof of possession use the selected profile's standardized
+        encoding. Every requested identity is validated. A successful HTTP acceptance
+        is not certificate issuance; issuance, chain delivery, and revocation are tracked explicitly.
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CertificateRequestCreate'
+      responses:
+        '202':
+          description: Certificate request accepted into its state machine
+          headers:
+            ETag:
+              $ref: '#/components/headers/EntityTag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CertificateRequest'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /v1/certificates/{id}:
+    get:
+      tags: [certificates]
+      operationId: getCertificateRequest
+      summary: Get certificate request and lifecycle state
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+        - $ref: '#/components/parameters/RequestId'
+      responses:
+        '200':
+          description: Certificate resource
+          headers:
+            ETag:
+              $ref: '#/components/headers/EntityTag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CertificateRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /v1/certificates/{id}/approvals:
+    post:
+      tags: [certificates]
+      operationId: decideCertificateRequest
+      summary: Approve or reject an exact certificate request version
+      security:
+        - oidc: []
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApprovalCreate'
+      responses:
+        '200':
+          description: Decision recorded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CertificateRequest'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /v1/certificates/{id}/renewal:
+    post:
+      tags: [certificates]
+      operationId: renewCertificate
+      summary: Create a linked renewal with a new key and proof of possession
+      description: Renewal creates a new resource. Subscriber key reuse requires an explicit policy exception and is not implied by submitting the old key.
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RenewalRequest'
+      responses:
+        '202':
+          description: Renewal request accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CertificateRequest'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /v1/certificates/{id}/revocation:
+    post:
+      tags: [certificates]
+      operationId: revokeCertificate
+      summary: Revoke a certificate and publish required revocation evidence
+      description: The state transition is not complete until required CRL/OCSP publication succeeds. Revocation never deletes audit evidence.
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RevocationRequest'
+      responses:
+        '202':
+          description: Revocation workflow accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CertificateRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /v1/certificates/{id}/bundle:
+    get:
+      tags: [certificates]
+      operationId: getCertificateBundle
+      summary: Retrieve the issued certificate and its profile-defined chain
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+        - $ref: '#/components/parameters/RequestId'
+      responses:
+        '200':
+          description: PEM certificate chain; no private key is included
+          content:
+            application/pem-certificate-chain:
+              schema:
+                type: string
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /v1/certificate-authorities/{id}/crl:
+    get:
+      tags: [certificates]
+      operationId: getCurrentCertificateRevocationList
+      summary: Retrieve the latest verified, fresh numbered CRL
+      description: Returns base64 DER and authenticated metadata. Expired, unverified, or unavailable CRLs fail closed rather than being served as fresh.
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+        - $ref: '#/components/parameters/RequestId'
+      responses:
+        '200':
+          description: Verified current CRL and metadata
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CertificateRevocationList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /v1/policy-simulations:
+    post:
+      tags: [policy]
+      operationId: createPolicySimulation
+      summary: Simulate signing, certificate, or verifier-rollout policy
+      description: Simulation has no enforcement side effect. Inventory assertions without real verifier evidence must be identified as unverified.
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PolicySimulationCreate'
+      responses:
+        '200':
+          description: Synchronous simulation result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PolicySimulation'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /v1/policy-simulations/{id}:
+    get:
+      tags: [policy]
+      operationId: getPolicySimulation
+      summary: Retrieve a simulation and its evidence references
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+        - $ref: '#/components/parameters/RequestId'
+      responses:
+        '200':
+          description: Simulation result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PolicySimulation'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/transparency/checkpoints/latest:
+    get:
+      tags: [transparency]
+      operationId: getLatestCheckpoint
+      summary: Get the latest checkpoint visible to this requester
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+      responses:
+        '200':
+          description: Latest signed checkpoint and witness status for the configured log
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransparencyCheckpoint'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /v1/transparency/checkpoints/{id}:
+    get:
+      tags: [transparency]
+      operationId: getCheckpoint
+      summary: Get an immutable transparency checkpoint
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+        - $ref: '#/components/parameters/RequestId'
+      responses:
+        '200':
+          description: Transparency checkpoint
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransparencyCheckpoint'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/transparency/inclusion-proofs:
+    get:
+      tags: [transparency]
+      operationId: getInclusionProof
+      summary: Prove inclusion of a leaf in a checkpoint
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - name: leafHash
+          in: query
+          required: true
+          schema:
+            type: string
+            pattern: '^[a-f0-9]{64}$'
+        - name: checkpointId
+          in: query
+          required: true
+          schema:
+            type: string
+            maxLength: 128
+      responses:
+        '200':
+          description: Verifiable Merkle inclusion proof
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InclusionProof'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/transparency/consistency-proofs:
+    get:
+      tags: [transparency]
+      operationId: getConsistencyProof
+      summary: Prove append-only consistency between two checkpoints
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - name: fromCheckpointId
+          in: query
+          required: true
+          schema:
+            type: string
+            maxLength: 128
+        - name: toCheckpointId
+          in: query
+          required: true
+          schema:
+            type: string
+            maxLength: 128
+      responses:
+        '200':
+          description: Verifiable Merkle consistency proof
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsistencyProof'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /v1/audit/events:
+    get:
+      tags: [audit]
+      operationId: listAuditEvents
+      summary: Search authorized audit events with cursor pagination
+      description: Audit scope is restricted by tenant and role. Details are redacted and contain no private keys, credentials, or artifact contents.
+      security:
+        - oidc: []
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - name: cursor
+          in: query
+          schema:
+            type: string
+            maxLength: 2048
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 50
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: eventType
+          in: query
+          schema:
+            type: string
+            maxLength: 128
+        - name: actorId
+          in: query
+          schema:
+            type: string
+            maxLength: 256
+        - name: resourceId
+          in: query
+          schema:
+            type: string
+            maxLength: 128
+        - name: outcome
+          in: query
+          schema:
+            type: string
+            enum: [success, denied, failed]
+      responses:
+        '200':
+          description: Ordered audit events and opaque continuation cursor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /health/live:
+    get:
+      tags: [health]
+      operationId: liveness
+      summary: Process liveness without dependency details
+      security: []
+      responses:
+        '200':
+          description: Process is alive
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        '503':
+          description: Process cannot serve safely
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+  /health/ready:
+    get:
+      tags: [health]
+      operationId: readiness
+      summary: Sanitized readiness for required dependencies
+      description: Checks include required database, HSM, policy, transparency, verifier, and object-storage dependencies as applicable. No partition names, addresses, credentials, or tenant data are exposed.
+      security: []
+      responses:
+        '200':
+          description: All required dependencies are ready
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        '503':
+          description: One or more required dependencies are unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+  /v1/pqc-tokens:
+    post:
+      tags: [tokens]
+      operationId: issuePqcToken
+      summary: Issue an authenticated single-use hybrid token
+      description: |-
+        Requires the server-assigned token-issuer role. Subject and tenant are bound
+        to the authenticated identity; issuer, audience, key and algorithms are server
+        configuration. Both Ed25519 and ML-DSA-65 signatures are required. Only the
+        token digest and metadata are persisted. A lost response cannot be recovered;
+        issue a replacement token. Development SoftHSM custody is not hardware PQC.
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PqcTokenIssue'
+      responses:
+        '201':
+          description: Hybrid token issued and its digest registered before disclosure
+          headers:
+            X-Request-Id: {$ref: '#/components/headers/RequestId'}
+            ETag: {$ref: '#/components/headers/EntityTag'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PqcTokenResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+        '503': {$ref: '#/components/responses/ServiceUnavailable'}
+  /v1/pqc-tokens/verify:
+    post:
+      tags: [tokens]
+      operationId: consumePqcToken
+      summary: Cryptographically verify and atomically consume a token
+      description: |-
+        Requires token-verifier. Revocation and prior consumption are checked before
+        use. Exactly one concurrent consumer can succeed. Consumption is committed
+        before the response; after an uncertain response, retry fails closed with
+        TOKEN_REPLAYED and introspection provides reconciliation. Public-key-only
+        verification outside this endpoint remains reusable and is not replay safe.
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PqcTokenVerify'}
+      responses:
+        '200':
+          description: Both signatures verified and the active record atomically consumed
+          headers:
+            X-Request-Id: {$ref: '#/components/headers/RequestId'}
+            ETag: {$ref: '#/components/headers/EntityTag'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PqcTokenResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+        '503': {$ref: '#/components/responses/ServiceUnavailable'}
+  /v1/pqc-tokens/introspect:
+    post:
+      tags: [tokens]
+      operationId: introspectPqcToken
+      summary: Read non-consuming lifecycle status for reconciliation
+      description: |-
+        Requires token-issuer, token-verifier or token-revoker. This operation never
+        consumes a token. Active is derived from persisted state and the validity
+        window; the separate verify operation performs cryptographic verification.
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PqcTokenVerify'}
+      responses:
+        '200':
+          description: Tenant-scoped lifecycle metadata; no bearer token is returned
+          headers:
+            X-Request-Id: {$ref: '#/components/headers/RequestId'}
+            ETag: {$ref: '#/components/headers/EntityTag'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PqcTokenResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+        '503': {$ref: '#/components/responses/ServiceUnavailable'}
+  /v1/pqc-tokens/{id}/revocation:
+    post:
+      tags: [tokens]
+      operationId: revokePqcToken
+      summary: Revoke an exact active token version
+      description: |-
+        Requires token-revoker and the current If-Match version. Revocation and
+        consumption are serialized by the repository. A consumed token returns 409;
+        a stale revocation returns 412. Cross-tenant identifiers return 404.
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PqcTokenRevocation'}
+      responses:
+        '200':
+          description: Token revoked and lifecycle evidence persisted
+          headers:
+            X-Request-Id: {$ref: '#/components/headers/RequestId'}
+            ETag: {$ref: '#/components/headers/EntityTag'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PqcTokenResponse'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '412': {$ref: '#/components/responses/PreconditionFailed'}
+        '503': {$ref: '#/components/responses/ServiceUnavailable'}
+components:
+  securitySchemes:
+    oidc:
+      type: openIdConnect
+      openIdConnectUrl: https://identity.example.invalid/.well-known/openid-configuration
+      description: Placeholder discovery URL; deployment must supply the private OIDC issuer and required scopes/claims.
+    workloadIdentity:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Short-lived, audience-restricted workload identity; static CI tokens are not the production target.
+    mutualTLS:
+      type: mutualTLS
+      description: Workload client certificate validated at the authenticated private service edge.
+  parameters:
+    ResourceId:
+      name: id
+      in: path
+      required: true
+      description: Opaque resource identifier; existence is not revealed across authorization boundaries.
+      schema:
+        type: string
+        minLength: 8
+        maxLength: 128
+    RequestId:
+      name: X-Request-Id
+      in: header
+      required: false
+      description: Client correlation ID. The service validates it and generates one when absent.
+      schema:
+        type: string
+        pattern: '^[A-Za-z0-9._:-]{8,128}$'
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Unique per actor and operation; reuse with a different canonical body returns 409.
+      schema:
+        type: string
+        minLength: 16
+        maxLength: 128
+        pattern: '^[A-Za-z0-9._:-]+$'
+    IfMatch:
+      name: If-Match
+      in: header
+      required: true
+      description: Current resource entity tag, for example "7". A stale value returns 412.
+      schema:
+        type: string
+        pattern: '^"[0-9]+"$'
+  headers:
+    RequestId:
+      description: Server-accepted correlation identifier
+      schema:
+        type: string
+    EntityTag:
+      description: Monotonically increasing resource version used by If-Match
+      schema:
+        type: string
+        pattern: '^"[0-9]+"$'
+    RetryAfter:
+      description: Seconds to wait before retrying
+      schema:
+        type: integer
+        minimum: 0
+  responses:
+    BadRequest:
+      description: Malformed or semantically invalid request
+      headers:
+        X-Request-Id:
+          $ref: '#/components/headers/RequestId'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Unauthorized:
+      description: Missing, expired, or invalid authentication
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Forbidden:
+      description: Authenticated but not authorized; no cross-tenant resource details
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    NotFound:
+      description: Resource absent or intentionally hidden by authorization policy
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Conflict:
+      description: Idempotency, state-machine, request-hash, transparency, or reconciliation conflict
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    PreconditionFailed:
+      description: If-Match version is stale
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Unprocessable:
+      description: Well-formed request rejected by proof-of-possession, provenance, identity-validation, interoperability, or policy checks
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    TooManyRequests:
+      description: Tenant, identity, HSM, or endpoint quota exceeded
+      headers:
+        Retry-After:
+          $ref: '#/components/headers/RetryAfter'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    ServiceUnavailable:
+      description: Required dependency unavailable or service not ready; retry only as indicated by the state machine
+      headers:
+        Retry-After:
+          $ref: '#/components/headers/RetryAfter'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  schemas:
+    PqcTokenIssue:
+      type: object
+      additionalProperties: false
+      properties:
+        lifetimeSeconds:
+          type: integer
+          minimum: 1
+          maximum: 86400
+          description: Bounded by the server-configured maximum; defaults to the server profile
+    PqcTokenVerify:
+      type: object
+      additionalProperties: false
+      required: [token]
+      properties:
+        token:
+          type: string
+          minLength: 1
+          maxLength: 16384
+          writeOnly: true
+          description: Five-part m2pqc1 bearer token; never logged or persisted
+    PqcTokenRevocation:
+      type: object
+      additionalProperties: false
+      required: [reason]
+      properties:
+        reason:
+          type: string
+          enum: [key-compromise, superseded, cessation-of-operation, privilege-withdrawn]
+    PqcTokenResponse:
+      type: object
+      additionalProperties: false
+      required: [jti, keyId, subject, issuer, audience, issuedAt, notBefore, expiresAt, state, version, mode]
+      properties:
+        token:
+          type: string
+          description: Returned only once by issuance; absent from verify, introspection and revocation
+        verified:
+          type: boolean
+          description: True only after cryptographic verification and persistent consumption
+        active:
+          type: boolean
+          description: Non-consuming introspection result derived from state and time
+        jti:
+          type: string
+          minLength: 8
+          maxLength: 128
+        keyId:
+          type: string
+        subject:
+          type: string
+          description: Server-bound authenticated actor; never caller-selected
+        issuer:
+          type: string
+        audience:
+          type: string
+        issuedAt:
+          type: string
+          format: date-time
+        notBefore:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        consumedAt:
+          type: string
+          format: date-time
+        revokedAt:
+          type: string
+          format: date-time
+        revocationReason:
+          type: string
+          enum: [key-compromise, superseded, cessation-of-operation, privilege-withdrawn]
+        state:
+          type: string
+          enum: [active, consumed, revoked, expired, not-yet-valid]
+        version:
+          type: integer
+          minimum: 1
+        mode:
+          type: string
+          const: hybrid
+    Problem:
+      type: object
+      additionalProperties: false
+      required: [type, title, status, detail, code, requestId, retryable]
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+          maxLength: 128
+        status:
+          type: integer
+          minimum: 400
+          maximum: 599
+        detail:
+          type: string
+          maxLength: 1024
+          description: Safe explanation without secrets or cross-tenant details
+        instance:
+          type: string
+          maxLength: 256
+        code:
+          type: string
+          pattern: '^[A-Z][A-Z0-9_]{2,63}$'
+          description: Stable machine-readable error code
+        requestId:
+          type: string
+        retryable:
+          type: boolean
+        currentState:
+          type: string
+        currentVersion:
+          type: integer
+          format: int64
+          minimum: 1
+        expectedRequestHash:
+          type: string
+          pattern: '^[a-f0-9]{64}$'
+        invalidParams:
+          type: array
+          maxItems: 100
+          items:
+            type: object
+            additionalProperties: false
+            required: [name, reason]
+            properties:
+              name:
+                type: string
+                maxLength: 256
+              reason:
+                type: string
+                maxLength: 512
+    Digest:
+      type: object
+      additionalProperties: false
+      required: [algorithm, value]
+      properties:
+        algorithm:
+          type: string
+          enum: [sha256, sha384, sha512]
+        value:
+          type: string
+          pattern: '^[a-f0-9]{64,128}$'
+          description: Exact hex length must match the selected algorithm; cross-field validation is mandatory.
+    Artifact:
+      type: object
+      additionalProperties: false
+      required: [digest, sizeBytes, mediaType, sourceRef]
+      properties:
+        digest:
+          $ref: '#/components/schemas/Digest'
+        sizeBytes:
+          type: integer
+          format: int64
+          minimum: 1
+          description: Must match resolved content and remain below profile limits.
+        mediaType:
+          type: string
+          maxLength: 255
+        sourceRef:
+          type: string
+          maxLength: 2048
+          description: Immutable reference within an allowlisted typed resolver; arbitrary fetch URLs are forbidden.
+    ProvenanceReference:
+      type: object
+      additionalProperties: false
+      required: [format, uri, digest]
+      properties:
+        format:
+          type: string
+          enum: [in-toto, sigstore-bundle, spdx, cyclonedx]
+        uri:
+          type: string
+          maxLength: 2048
+          description: Reference resolved through the same allowlisted source policy, not an arbitrary URL.
+        digest:
+          $ref: '#/components/schemas/Digest'
+    SigningRequestCreate:
+      type: object
+      additionalProperties: false
+      required: [environment, project, purpose, algorithmProfile, signatureFormat, artifact, provenance, expiresAt]
+      properties:
+        environment:
+          type: string
+          minLength: 1
+          maxLength: 64
+          description: Must be authorized for the authenticated workload; never sufficient to grant scope by itself.
+        project:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: Repository/project scope authorized for the workload and bound into provenance and approvals.
+        purpose:
+          type: string
+          enum: [code, firmware, container, release-metadata]
+        algorithmProfile:
+          type: string
+          pattern: '^[a-z][a-z0-9.-]{1,127}$'
+          description: Server-owned immutable profile; no caller-specified fallback.
+        signatureFormat:
+          type: string
+          enum: [cms, cose, raw]
+          description: Exact standardized encoding and algorithm are determined by algorithmProfile.
+        artifact:
+          $ref: '#/components/schemas/Artifact'
+        provenance:
+          $ref: '#/components/schemas/ProvenanceReference'
+        expiresAt:
+          type: string
+          format: date-time
+          description: Upper bound for approval and key use; server policy may shorten it.
+        metadata:
+          type: object
+          additionalProperties:
+            type: string
+            maxLength: 512
+          maxProperties: 32
+          description: Non-sensitive bounded metadata; secrets and credentials are rejected.
+    SigningRequest:
+      type: object
+      additionalProperties: false
+      required: [id, version, requestHash, environment, project, purpose, algorithmProfile, signatureFormat, artifact, provenance, state, createdAt, expiresAt, updatedAt]
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+          format: int64
+          minimum: 1
+        requestHash:
+          type: string
+          pattern: '^[a-f0-9]{64}$'
+        environment:
+          type: string
+        project:
+          type: string
+        purpose:
+          type: string
+          enum: [code, firmware, container, release-metadata]
+        algorithmProfile:
+          type: string
+        signatureFormat:
+          type: string
+          enum: [cms, cose, raw]
+        artifact:
+          $ref: '#/components/schemas/Artifact'
+        provenance:
+          $ref: '#/components/schemas/ProvenanceReference'
+        state:
+          type: string
+          enum: [pending-approval, approved, queued, fetching, verifying-provenance, signing, verifying, completed, rejected, cancelled, expired, failed]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        policyBundleHash:
+          type: string
+          pattern: '^[a-f0-9]{64}$'
+        approvalCount:
+          type: integer
+          minimum: 0
+        signatureRef:
+          type: string
+          maxLength: 2048
+          description: Authorized durable output reference; never private-key material.
+        failureCode:
+          type: string
+          pattern: '^[A-Z][A-Z0-9_]{2,63}$'
+        receiptRef:
+          type: string
+          maxLength: 2048
+    ApprovalCreate:
+      type: object
+      additionalProperties: false
+      required: [expectedRequestHash, expectedVersion, decision, reason]
+      properties:
+        expectedRequestHash:
+          type: string
+          pattern: '^[a-f0-9]{64}$'
+        expectedVersion:
+          type: integer
+          format: int64
+          minimum: 1
+        decision:
+          type: string
+          enum: [approve, reject]
+        reason:
+          type: string
+          minLength: 3
+          maxLength: 1024
+    CancellationRequest:
+      type: object
+      additionalProperties: false
+      required: [expectedRequestHash, reason]
+      properties:
+        expectedRequestHash:
+          type: string
+          pattern: '^[a-f0-9]{64}$'
+        reason:
+          type: string
+          minLength: 3
+          maxLength: 1024
+    VerificationReceipt:
+      type: object
+      additionalProperties: false
+      required: [id, requestId, requestHash, artifactDigest, signatureDigest, algorithmProfile, policyBundleHash, keyId, verificationResult, checks, validatedAt, evidenceFreshness, receiptRef]
+      properties:
+        id:
+          type: string
+        requestId:
+          type: string
+        requestHash:
+          type: string
+          pattern: '^[a-f0-9]{64}$'
+        artifactDigest:
+          $ref: '#/components/schemas/Digest'
+        signatureDigest:
+          $ref: '#/components/schemas/Digest'
+        algorithmProfile:
+          type: string
+        policyBundleHash:
+          type: string
+          pattern: '^[a-f0-9]{64}$'
+        keyId:
+          type: string
+          maxLength: 256
+          description: Public key/certificate identifier, not an HSM secret or exportable object.
+        certificateChainDigest:
+          $ref: '#/components/schemas/Digest'
+        verificationResult:
+          type: string
+          enum: [verified, failed]
+        checks:
+          type: object
+          additionalProperties: false
+          required: [artifactDigest, signature, requestBinding, provenance, policy, transparency]
+          properties:
+            artifactDigest:
+              type: boolean
+            signature:
+              type: boolean
+            requestBinding:
+              type: boolean
+            provenance:
+              type: boolean
+            policy:
+              type: boolean
+            transparency:
+              type: boolean
+        validatedAt:
+          type: string
+          format: date-time
+        evidenceFreshness:
+          type: string
+          enum: [fresh, stale]
+          description: Stale receipts cannot be presented as fresh revocation or policy checks.
+        transparencyCheckpointId:
+          type: string
+        inclusionProofRef:
+          type: string
+        receiptRef:
+          type: string
+          maxLength: 2048
+          description: Reference to the signed receipt envelope, such as COSE_Sign1 under policy.
+        limitations:
+          type: array
+          maxItems: 32
+          items:
+            type: string
+            maxLength: 512
+    CertificateSubject:
+      type: object
+      additionalProperties: false
+      properties:
+        commonName:
+          type: string
+          maxLength: 255
+        dnsNames:
+          type: array
+          maxItems: 100
+          uniqueItems: true
+          items:
+            type: string
+            maxLength: 253
+        ipAddresses:
+          type: array
+          maxItems: 100
+          uniqueItems: true
+          items:
+            type: string
+            format: ip
+        uris:
+          type: array
+          maxItems: 100
+          uniqueItems: true
+          items:
+            type: string
+            format: uri
+            maxLength: 2048
+        rfc822Names:
+          type: array
+          maxItems: 100
+          uniqueItems: true
+          items:
+            type: string
+            format: email
+            maxLength: 320
+    PublicKey:
+      type: object
+      additionalProperties: false
+      required: [algorithm, subjectPublicKeyInfo, proofOfPossession]
+      properties:
+        algorithm:
+          type: string
+          maxLength: 64
+          description: Must be allowed by and consistent with algorithmProfile.
+        subjectPublicKeyInfo:
+          type: string
+          format: byte
+          maxLength: 32768
+          description: DER SubjectPublicKeyInfo encoded with standard padded base64.
+        proofOfPossession:
+          type: object
+          additionalProperties: false
+          required: [type, value]
+          properties:
+            type:
+              type: string
+              enum: [detailed-profile-pop]
+              description: Domain-separated proof rules are defined by the immutable algorithm profile.
+            value:
+              type: string
+              format: byte
+              maxLength: 65536
+    CertificateRequestCreate:
+      type: object
+      additionalProperties: false
+      required: [environment, project, usage, algorithmProfile, subject, publicKey, requestedLifetimeSeconds]
+      properties:
+        project:
+          type: string
+          minLength: 1
+          maxLength: 128
+        environment:
+          type: string
+          minLength: 1
+          maxLength: 64
+        usage:
+          type: string
+          enum: [server-authentication, client-authentication, code-signing, firmware-signing, machine-identity, user-identity]
+        algorithmProfile:
+          type: string
+          pattern: '^[a-z][a-z0-9.-]{1,127}$'
+        subject:
+          $ref: '#/components/schemas/CertificateSubject'
+        publicKey:
+          $ref: '#/components/schemas/PublicKey'
+        requestedLifetimeSeconds:
+          type: integer
+          minimum: 300
+          maximum: 31622400
+          description: Server policy may shorten but never silently extend this value.
+        externalReferences:
+          type: array
+          maxItems: 32
+          items:
+            type: string
+            maxLength: 2048
+    CertificateRequest:
+      type: object
+      additionalProperties: false
+      required: [id, version, requestHash, environment, project, usage, algorithmProfile, subject, publicKey, requestedLifetimeSeconds, state, policyBundleHash, approvalCount, createdAt, updatedAt]
+      properties:
+        project:
+          type: string
+        requestedLifetimeSeconds:
+          type: integer
+          format: int64
+          minimum: 300
+          maximum: 31622400
+        externalReferences:
+          type: array
+          maxItems: 32
+          items:
+            type: string
+            maxLength: 2048
+        approvalCount:
+          type: integer
+          minimum: 0
+        id:
+          type: string
+        version:
+          type: integer
+          format: int64
+          minimum: 1
+        requestHash:
+          type: string
+          pattern: '^[a-f0-9]{64}$'
+        environment:
+          type: string
+        usage:
+          type: string
+          enum: [server-authentication, client-authentication, code-signing, firmware-signing, machine-identity, user-identity]
+        algorithmProfile:
+          type: string
+        subject:
+          $ref: '#/components/schemas/CertificateSubject'
+        publicKey:
+          $ref: '#/components/schemas/PublicKey'
+        state:
+          type: string
+          enum: [pending-validation, pending-approval, approved, queued, issuing, issued, rejected, cancelled, expired, failed, revoked]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        notBefore:
+          type: string
+          format: date-time
+        notAfter:
+          type: string
+          format: date-time
+        serialNumber:
+          type: string
+          pattern: '^[A-Fa-f0-9:]+$'
+        certificateRef:
+          type: string
+        chainRef:
+          type: string
+        predecessorId:
+          type: string
+        policyBundleHash:
+          type: string
+          pattern: '^[a-f0-9]{64}$'
+        revocation:
+          type: object
+          additionalProperties: false
+          required: [reason, requestedAt, state]
+          properties:
+            reason:
+              type: string
+            requestedAt:
+              type: string
+              format: date-time
+            state:
+              type: string
+              enum: [publishing, published, failed]
+        failureCode:
+          type: string
+    CertificateRevocationList:
+      type: object
+      additionalProperties: false
+      required: [authorityId, crlNumber, thisUpdate, nextUpdate, sha256, encoding, crl]
+      properties:
+        authorityId:
+          type: string
+        crlNumber:
+          type: integer
+          format: int64
+          minimum: 1
+        thisUpdate:
+          type: string
+          format: date-time
+        nextUpdate:
+          type: string
+          format: date-time
+        sha256:
+          type: string
+          pattern: '^[a-f0-9]{64}$'
+        encoding:
+          type: string
+          enum: [base64-der]
+        crl:
+          type: string
+          format: byte
+    RenewalRequest:
+      type: object
+      additionalProperties: false
+      required: [publicKey, expectedRequestHash]
+      properties:
+        publicKey:
+          $ref: '#/components/schemas/PublicKey'
+        expectedRequestHash:
+          type: string
+          pattern: '^[a-f0-9]{64}$'
+          description: Binds renewal to the predecessor resource; the new key and POP are hashed into the new request.
+        requestedLifetimeSeconds:
+          type: integer
+          minimum: 300
+          maximum: 31622400
+    RevocationRequest:
+      type: object
+      additionalProperties: false
+      required: [reason, detail]
+      properties:
+        reason:
+          type: string
+          enum: [unspecified, key-compromise, ca-compromise, affiliation-changed, superseded, cessation-of-operation, privilege-withdrawn]
+        detail:
+          type: string
+          minLength: 3
+          maxLength: 1024
+    PolicySimulationCreate:
+      type: object
+      additionalProperties: false
+      required: [simulationType, environment, algorithmProfile, candidatePolicy]
+      properties:
+        simulationType:
+          type: string
+          enum: [signing-policy, certificate-policy, verifier-rollout]
+        environment:
+          type: string
+          maxLength: 64
+        algorithmProfile:
+          type: string
+          maxLength: 128
+        candidatePolicy:
+          type: object
+          additionalProperties: true
+          description: Bounded policy document validated against the policy schema; secrets are forbidden.
+        verifierProfileIds:
+          type: array
+          maxItems: 1000
+          uniqueItems: true
+          items:
+            type: string
+            maxLength: 128
+        exposureSnapshotRef:
+          type: string
+          maxLength: 2048
+          description: Required by server-side validation for verifier-rollout simulations.
+        artifact:
+          $ref: '#/components/schemas/Artifact'
+    PolicySimulation:
+      type: object
+      additionalProperties: false
+      required: [id, simulationType, outcome, inputHash, candidatePolicyHash, findings, createdAt]
+      properties:
+        id:
+          type: string
+        simulationType:
+          type: string
+          enum: [signing-policy, certificate-policy, verifier-rollout]
+        outcome:
+          type: string
+          enum: [compatible, conditional, incompatible]
+        inputHash:
+          type: string
+          pattern: '^[a-f0-9]{64}$'
+        candidatePolicyHash:
+          type: string
+          pattern: '^[a-f0-9]{64}$'
+        findings:
+          type: array
+          maxItems: 1000
+          items:
+            type: object
+            additionalProperties: false
+            required: [code, severity, message, evidenceStatus]
+            properties:
+              code:
+                type: string
+                pattern: '^[A-Z][A-Z0-9_]{2,63}$'
+              severity:
+                type: string
+                enum: [info, warning, blocker]
+              message:
+                type: string
+                maxLength: 2048
+              verifierProfileId:
+                type: string
+              evidenceStatus:
+                type: string
+                enum: [tested, inventory-assertion, stale, missing]
+              evidenceRefs:
+                type: array
+                maxItems: 32
+                items:
+                  type: string
+                  maxLength: 2048
+              remediation:
+                type: string
+                maxLength: 2048
+        createdAt:
+          type: string
+          format: date-time
+    TransparencyCheckpoint:
+      type: object
+      additionalProperties: false
+      required: [id, logId, treeSize, rootHash, signedAt, checkpointSignature, witnessThreshold, witnesses]
+      properties:
+        id:
+          type: string
+        logId:
+          type: string
+        treeSize:
+          type: integer
+          format: int64
+          minimum: 1
+        rootHash:
+          type: string
+          pattern: '^[a-f0-9]{64}$'
+        signedAt:
+          type: string
+          format: date-time
+        checkpointSignature:
+          type: string
+          format: byte
+          description: Standard padded base64 signature over the domain-separated log ID, tree size, and root hash.
+        checkpointRef:
+          type: string
+          description: Optional external reference to the signed checkpoint encoding; inline checkpointSignature is authoritative here.
+        witnessThreshold:
+          type: integer
+          minimum: 0
+        witnesses:
+          type: array
+          maxItems: 64
+          items:
+            type: object
+            additionalProperties: false
+            required: [witnessId, checkpointId, status, signature]
+            properties:
+              witnessId:
+                type: string
+              checkpointId:
+                type: string
+              status:
+                type: string
+                enum: [countersigned, unavailable, rejected, inconsistent]
+              signature:
+                type: string
+                format: byte
+                description: Standard padded base64 witness signature over the domain-separated checkpoint and witness identity.
+              signatureRef:
+                type: string
+                description: Optional external countersignature reference; inline signature is authoritative here.
+    ProofNode:
+      type: object
+      additionalProperties: false
+      required: [position, hash]
+      properties:
+        position:
+          type: string
+          enum: [left, right]
+        hash:
+          type: string
+          pattern: '^[a-f0-9]{64}$'
+    InclusionProof:
+      type: object
+      additionalProperties: false
+      required: [logId, checkpointId, leafIndex, leafHash, treeSize, path]
+      properties:
+        logId:
+          type: string
+        checkpointId:
+          type: string
+        leafIndex:
+          type: integer
+          format: int64
+          minimum: 0
+        leafHash:
+          type: string
+          pattern: '^[a-f0-9]{64}$'
+        treeSize:
+          type: integer
+          format: int64
+          minimum: 1
+        path:
+          type: array
+          maxItems: 128
+          items:
+            $ref: '#/components/schemas/ProofNode'
+    ConsistencyProof:
+      type: object
+      additionalProperties: false
+      required: [logId, fromCheckpointId, toCheckpointId, fromTreeSize, toTreeSize, path]
+      properties:
+        logId:
+          type: string
+        fromCheckpointId:
+          type: string
+        toCheckpointId:
+          type: string
+        fromTreeSize:
+          type: integer
+          format: int64
+          minimum: 1
+        toTreeSize:
+          type: integer
+          format: int64
+          minimum: 1
+        path:
+          type: array
+          maxItems: 256
+          items:
+            type: object
+            additionalProperties: false
+            required: [part, level, index, hash]
+            properties:
+              part:
+                type: string
+                enum: [prefix, suffix]
+                description: Canonical aligned subtree frontier for the old prefix or appended suffix.
+              level:
+                type: integer
+                minimum: 0
+                description: Merkle level; leaves are level zero.
+              index:
+                type: integer
+                format: int64
+                minimum: 0
+              hash:
+                type: string
+                pattern: '^[a-f0-9]{64}$'
+    AuditEvent:
+      type: object
+      additionalProperties: false
+      required: [id, occurredAt, eventType, action, outcome, actor, resource, requestId, leafHash, details]
+      properties:
+        id:
+          type: string
+        occurredAt:
+          type: string
+          format: date-time
+        eventType:
+          type: string
+        action:
+          type: string
+        outcome:
+          type: string
+          enum: [success, denied, failed]
+        actor:
+          type: object
+          additionalProperties: false
+          required: [type, id]
+          properties:
+            type:
+              type: string
+              enum: [human, workload, service, hsm, witness, system]
+            id:
+              type: string
+              maxLength: 256
+        resource:
+          type: object
+          additionalProperties: false
+          required: [type, id]
+          properties:
+            type:
+              type: string
+            id:
+              type: string
+        requestId:
+          type: string
+        policyBundleHash:
+          type: string
+          pattern: '^[a-f0-9]{64}$'
+        requestHash:
+          type: string
+          pattern: '^[a-f0-9]{64}$'
+        leafHash:
+          type: string
+          pattern: '^[a-f0-9]{64}$'
+        checkpointId:
+          type: string
+        details:
+          type: object
+          additionalProperties: true
+          description: Schema-versioned, redacted event fields; no artifact contents or secrets.
+    AuditPage:
+      type: object
+      additionalProperties: false
+      required: [events]
+      properties:
+        events:
+          type: array
+          maxItems: 200
+          items:
+            $ref: '#/components/schemas/AuditEvent'
+        nextCursor:
+          type: string
+          maxLength: 2048
+    Health:
+      type: object
+      additionalProperties: false
+      required: [status, checks]
+      properties:
+        status:
+          type: string
+          enum: [pass, fail]
+        checks:
+          type: array
+          maxItems: 32
+          items:
+            type: object
+            additionalProperties: false
+            required: [name, status]
+            properties:
+              name:
+                type: string
+                enum: [process, database, hsm, policy, transparency, verifier, object-storage]
+              status:
+                type: string
+                enum: [pass, fail]

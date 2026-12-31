@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "bundleVersion": "development-2026-12-29",
+  "algorithmProfiles": {
+    "dev-ed25519": {
+      "developmentOnly": true,
+      "mechanism": "Ed25519",
+      "signatureFormat": "raw",
+      "keyId": "dev-artifact-signing"
+    }
+  },
+  "certificateProfiles": {
+    "dev-server-ed25519": {
+      "developmentOnly": true,
+      "authorityId": "development-ca",
+      "subscriberAlgorithm": "Ed25519",
+      "allowedUsages": ["server-authentication", "client-authentication", "machine-identity"],
+      "allowedDnsSuffixes": ["example.test"],
+      "allowWildcards": false,
+      "maxLifetimeSeconds": 86400,
+      "renewalRequiresNewKey": true,
+      "revocationModes": ["crl"],
+      "requiredApprovals": 2,
+      "crlFreshnessSeconds": 3600
+    }
+  },
+  "environments": {
+    "development": {
+      "allowedProjects": ["demo-project"],
+      "allowedPurposes": ["code", "firmware", "container", "release-metadata"],
+      "allowedRepositories": ["https://git.example.invalid/demo-project"],
+      "trustedBuilders": ["dev-builder"],
+      "requiredApprovals": 2,
+      "allowSelfApproval": false,
+      "maxArtifactBytes": 10485760,
+      "maxRequestLifetimeSeconds": 3600
+    }
+  }
+}

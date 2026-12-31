@@ -1,0 +1,152 @@
+{
+  "schemaVersion": "1.0",
+  "result": "PASS",
+  "generatedAt": "2026-12-31T16:36:01.677Z",
+  "providers": {
+    "primary": {
+      "name": "Node.js crypto / OpenSSL",
+      "node": "26.15.1",
+      "openssl": "3.5.10",
+      "softwareDevelopmentOnly": true,
+      "cmvpValidationClaim": "none",
+      "note": "Standardized algorithm support is not a FIPS CMVP validation claim or HSM key-custody boundary."
+    },
+    "oracle": {
+      "name": "@noble/post-quantum",
+      "version": "0.8.1",
+      "dependencyScope": "development-only",
+      "independentImplementation": true,
+      "independentlyAudited": false,
+      "productionProvider": false
+    }
+  },
+  "summary": {
+    "profiles": 8,
+    "mlKemProfiles": 3,
+    "mlDsaProfiles": 3,
+    "slhDsaProfiles": 2,
+    "twoWayOperations": 16
+  },
+  "tests": [
+    {
+      "profile": "ml-kem-512",
+      "family": "ML-KEM",
+      "standard": "FIPS 203",
+      "passed": true,
+      "publicKeyBytes": 800,
+      "publicKeysMatch": true,
+      "directions": [
+        "noble-encapsulate-to-openssl-decapsulate",
+        "openssl-encapsulate-to-noble-decapsulate"
+      ],
+      "sharedSecretBytes": 32
+    },
+    {
+      "profile": "ml-kem-768",
+      "family": "ML-KEM",
+      "standard": "FIPS 203",
+      "passed": true,
+      "publicKeyBytes": 1184,
+      "publicKeysMatch": true,
+      "directions": [
+        "noble-encapsulate-to-openssl-decapsulate",
+        "openssl-encapsulate-to-noble-decapsulate"
+      ],
+      "sharedSecretBytes": 32
+    },
+    {
+      "profile": "ml-kem-1024",
+      "family": "ML-KEM",
+      "standard": "FIPS 203",
+      "passed": true,
+      "publicKeyBytes": 1568,
+      "publicKeysMatch": true,
+      "directions": [
+        "noble-encapsulate-to-openssl-decapsulate",
+        "openssl-encapsulate-to-noble-decapsulate"
+      ],
+      "sharedSecretBytes": 32
+    },
+    {
+      "profile": "ml-dsa-44",
+      "family": "ML-DSA",
+      "standard": "FIPS 204",
+      "passed": true,
+      "publicKeyBytes": 1312,
+      "publicKeysMatch": true,
+      "opensslSignatureBytes": 2420,
+      "nobleSignatureBytes": 2420,
+      "directions": [
+        "openssl-sign-to-noble-verify",
+        "noble-sign-to-openssl-verify"
+      ],
+      "wrongContextRejectedByBoth": true
+    },
+    {
+      "profile": "ml-dsa-65",
+      "family": "ML-DSA",
+      "standard": "FIPS 204",
+      "passed": true,
+      "publicKeyBytes": 1952,
+      "publicKeysMatch": true,
+      "opensslSignatureBytes": 3309,
+      "nobleSignatureBytes": 3309,
+      "directions": [
+        "openssl-sign-to-noble-verify",
+        "noble-sign-to-openssl-verify"
+      ],
+      "wrongContextRejectedByBoth": true
+    },
+    {
+      "profile": "ml-dsa-87",
+      "family": "ML-DSA",
+      "standard": "FIPS 204",
+      "passed": true,
+      "publicKeyBytes": 2592,
+      "publicKeysMatch": true,
+      "opensslSignatureBytes": 4627,
+      "nobleSignatureBytes": 4627,
+      "directions": [
+        "openssl-sign-to-noble-verify",
+        "noble-sign-to-openssl-verify"
+      ],
+      "wrongContextRejectedByBoth": true
+    },
+    {
+      "profile": "slh-dsa-sha2-128s",
+      "family": "SLH-DSA",
+      "standard": "FIPS 205",
+      "passed": true,
+      "publicKeyBytes": 32,
+      "publicKeysMatch": true,
+      "opensslSignatureBytes": 7856,
+      "nobleSignatureBytes": 7856,
+      "directions": [
+        "openssl-sign-to-noble-verify",
+        "noble-sign-to-openssl-verify"
+      ],
+      "wrongContextRejectedByBoth": true
+    },
+    {
+      "profile": "slh-dsa-shake-128f",
+      "family": "SLH-DSA",
+      "standard": "FIPS 205",
+      "passed": true,
+      "publicKeyBytes": 32,
+      "publicKeysMatch": true,
+      "opensslSignatureBytes": 17088,
+      "nobleSignatureBytes": 17088,
+      "directions": [
+        "openssl-sign-to-noble-verify",
+        "noble-sign-to-openssl-verify"
+      ],
+      "wrongContextRejectedByBoth": true
+    }
+  ],
+  "limitations": [
+    "Noble is a development-only interoperability oracle, not a production provider or a substitute for a reviewed HSM/KMS.",
+    "The pinned Noble release states that it has not been independently audited; no constant-time or CMVP claim is made.",
+    "The default matrix covers every ML-KEM and ML-DSA profile plus representative SHA2 and SHAKE SLH-DSA profiles; all SLH-DSA profiles are covered by known-answer tests.",
+    "Two-way primitive interoperability does not qualify a complete protocol, application integration, relying-party deployment, or production rollout."
+  ]
+}

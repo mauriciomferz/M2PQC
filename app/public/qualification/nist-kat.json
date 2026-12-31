@@ -1,0 +1,1496 @@
+{
+  "schemaVersion": "1.0",
+  "result": "PASS",
+  "provider": {
+    "name": "Node.js crypto / OpenSSL",
+    "node": "26.15.1",
+    "openssl": "3.5.10",
+    "softwareDevelopmentOnly": true,
+    "cmvpValidationClaim": "none",
+    "note": "Standardized algorithm support is not a FIPS CMVP validation claim or HSM key-custody boundary."
+  },
+  "source": {
+    "name": "NIST ACVP-Server",
+    "release": "v1.1.0.42",
+    "commit": "15c0f3deeefbfa8cb6cd32a99e1ca3b738c66bf0",
+    "bundleSha256": "423b0aac947d32288013577715754c8cc68c36eda69455c02436c31afb96f368",
+    "projections": [
+      {
+        "projection": "mlKemKeyGen",
+        "algorithm": "ML-KEM",
+        "mode": "keyGen",
+        "revision": "FIPS203",
+        "isSample": false,
+        "sourceUrl": "https://raw.githubusercontent.com/usnistgov/ACVP-Server/15c0f3deeefbfa8cb6cd32a99e1ca3b738c66bf0/gen-val/json-files/ML-KEM-keyGen-FIPS203/internalProjection.json",
+        "sourceSha256": "d7a62a2c3476957f56dd8d24f9004ea6776ccfe995ffe71a65bb9506dc9c7b1b",
+        "selectedCases": 3,
+        "executedCases": 3
+      },
+      {
+        "projection": "mlKemEncapDecap",
+        "algorithm": "ML-KEM",
+        "mode": "encapDecap",
+        "revision": "FIPS203",
+        "isSample": true,
+        "sourceUrl": "https://raw.githubusercontent.com/usnistgov/ACVP-Server/15c0f3deeefbfa8cb6cd32a99e1ca3b738c66bf0/gen-val/json-files/ML-KEM-encapDecap-FIPS203/internalProjection.json",
+        "sourceSha256": "f1e22b7d399dde7bf61b838770c658a380e4b1cfc4bd395dbed9ec6c1d977d9d",
+        "selectedCases": 105,
+        "executedCases": 105
+      },
+      {
+        "projection": "mlDsaKeyGen",
+        "algorithm": "ML-DSA",
+        "mode": "keyGen",
+        "revision": "FIPS204",
+        "isSample": false,
+        "sourceUrl": "https://raw.githubusercontent.com/usnistgov/ACVP-Server/15c0f3deeefbfa8cb6cd32a99e1ca3b738c66bf0/gen-val/json-files/ML-DSA-keyGen-FIPS204/internalProjection.json",
+        "sourceSha256": "6027a0ad263de2fa4a96a6bc086b17daa494dcadeb4a51e31b1258225c1d382f",
+        "selectedCases": 3,
+        "executedCases": 3
+      },
+      {
+        "projection": "mlDsaSigVer",
+        "algorithm": "ML-DSA",
+        "mode": "sigVer",
+        "revision": "FIPS204",
+        "isSample": false,
+        "sourceUrl": "https://raw.githubusercontent.com/usnistgov/ACVP-Server/15c0f3deeefbfa8cb6cd32a99e1ca3b738c66bf0/gen-val/json-files/ML-DSA-sigVer-FIPS204/internalProjection.json",
+        "sourceSha256": "85827fd9f058d617b956301d342f2792d66ff188987ccce87f014f0bdb282457",
+        "selectedCases": 6,
+        "executedCases": 6
+      },
+      {
+        "projection": "slhDsaKeyGen",
+        "algorithm": "SLH-DSA",
+        "mode": "keyGen",
+        "revision": "FIPS205",
+        "isSample": true,
+        "sourceUrl": "https://raw.githubusercontent.com/usnistgov/ACVP-Server/15c0f3deeefbfa8cb6cd32a99e1ca3b738c66bf0/gen-val/json-files/SLH-DSA-keyGen-FIPS205/internalProjection.json",
+        "sourceSha256": "d7c53a1b6450087047b57aae83a5a51a0ac89ecdb23ebe071e83fbb69ae9d920",
+        "selectedCases": 12,
+        "executedCases": 12
+      },
+      {
+        "projection": "slhDsaSigVer",
+        "algorithm": "SLH-DSA",
+        "mode": "sigVer",
+        "revision": "FIPS205",
+        "isSample": true,
+        "sourceUrl": "https://raw.githubusercontent.com/usnistgov/ACVP-Server/15c0f3deeefbfa8cb6cd32a99e1ca3b738c66bf0/gen-val/json-files/SLH-DSA-sigVer-FIPS205/internalProjection.json",
+        "sourceSha256": "a013fc2104f4ed4799d96d51141f65b965969b2cf10646626a021b6d456ce792",
+        "selectedCases": 24,
+        "executedCases": 24
+      }
+    ]
+  },
+  "generatedAt": "2026-12-31T16:36:01.151Z",
+  "summary": {
+    "total": 153,
+    "keyGeneration": 18,
+    "kemDecapsulation": 105,
+    "signatureVerification": 30,
+    "acceptedSignatures": 15,
+    "rejectedSignatures": 15
+  },
+  "tests": [
+    {
+      "profile": "ml-kem-512",
+      "operation": "keyGen",
+      "tgId": 1,
+      "tcId": 1,
+      "expected": "exact-public-key",
+      "sourceIsSample": false,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-768",
+      "operation": "keyGen",
+      "tgId": 2,
+      "tcId": 26,
+      "expected": "exact-public-key",
+      "sourceIsSample": false,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-1024",
+      "operation": "keyGen",
+      "tgId": 3,
+      "tcId": 51,
+      "expected": "exact-public-key",
+      "sourceIsSample": false,
+      "passed": true
+    },
+    {
+      "profile": "ml-dsa-44",
+      "operation": "keyGen",
+      "tgId": 1,
+      "tcId": 1,
+      "expected": "exact-public-key",
+      "sourceIsSample": false,
+      "passed": true
+    },
+    {
+      "profile": "ml-dsa-65",
+      "operation": "keyGen",
+      "tgId": 2,
+      "tcId": 26,
+      "expected": "exact-public-key",
+      "sourceIsSample": false,
+      "passed": true
+    },
+    {
+      "profile": "ml-dsa-87",
+      "operation": "keyGen",
+      "tgId": 3,
+      "tcId": 51,
+      "expected": "exact-public-key",
+      "sourceIsSample": false,
+      "passed": true
+    },
+    {
+      "profile": "slh-dsa-sha2-128s",
+      "operation": "keyGen",
+      "tgId": 1,
+      "tcId": 1,
+      "expected": "exact-public-key",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "slh-dsa-shake-128s",
+      "operation": "keyGen",
+      "tgId": 2,
+      "tcId": 11,
+      "expected": "exact-public-key",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "slh-dsa-sha2-128f",
+      "operation": "keyGen",
+      "tgId": 3,
+      "tcId": 21,
+      "expected": "exact-public-key",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "slh-dsa-shake-128f",
+      "operation": "keyGen",
+      "tgId": 4,
+      "tcId": 31,
+      "expected": "exact-public-key",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "slh-dsa-sha2-192s",
+      "operation": "keyGen",
+      "tgId": 5,
+      "tcId": 41,
+      "expected": "exact-public-key",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "slh-dsa-shake-192s",
+      "operation": "keyGen",
+      "tgId": 6,
+      "tcId": 51,
+      "expected": "exact-public-key",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "slh-dsa-sha2-192f",
+      "operation": "keyGen",
+      "tgId": 7,
+      "tcId": 61,
+      "expected": "exact-public-key",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "slh-dsa-shake-192f",
+      "operation": "keyGen",
+      "tgId": 8,
+      "tcId": 71,
+      "expected": "exact-public-key",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "slh-dsa-sha2-256s",
+      "operation": "keyGen",
+      "tgId": 9,
+      "tcId": 81,
+      "expected": "exact-public-key",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "slh-dsa-shake-256s",
+      "operation": "keyGen",
+      "tgId": 10,
+      "tcId": 91,
+      "expected": "exact-public-key",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "slh-dsa-sha2-256f",
+      "operation": "keyGen",
+      "tgId": 11,
+      "tcId": 101,
+      "expected": "exact-public-key",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "slh-dsa-shake-256f",
+      "operation": "keyGen",
+      "tgId": 12,
+      "tcId": 111,
+      "expected": "exact-public-key",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-512",
+      "operation": "decapsulation",
+      "tgId": 1,
+      "tcId": 1,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-512",
+      "operation": "decapsulation",
+      "tgId": 1,
+      "tcId": 2,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-512",
+      "operation": "decapsulation",
+      "tgId": 1,
+      "tcId": 3,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-512",
+      "operation": "decapsulation",
+      "tgId": 1,
+      "tcId": 4,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-512",
+      "operation": "decapsulation",
+      "tgId": 1,
+      "tcId": 5,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-512",
+      "operation": "decapsulation",
+      "tgId": 1,
+      "tcId": 6,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-512",
+      "operation": "decapsulation",
+      "tgId": 1,
+      "tcId": 7,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-512",
+      "operation": "decapsulation",
+      "tgId": 1,
+      "tcId": 8,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-512",
+      "operation": "decapsulation",
+      "tgId": 1,
+      "tcId": 9,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-512",
+      "operation": "decapsulation",
+      "tgId": 1,
+      "tcId": 10,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-512",
+      "operation": "decapsulation",
+      "tgId": 1,
+      "tcId": 11,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-512",
+      "operation": "decapsulation",
+      "tgId": 1,
+      "tcId": 12,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-512",
+      "operation": "decapsulation",
+      "tgId": 1,
+      "tcId": 13,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-512",
+      "operation": "decapsulation",
+      "tgId": 1,
+      "tcId": 14,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-512",
+      "operation": "decapsulation",
+      "tgId": 1,
+      "tcId": 15,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-512",
+      "operation": "decapsulation",
+      "tgId": 1,
+      "tcId": 16,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-512",
+      "operation": "decapsulation",
+      "tgId": 1,
+      "tcId": 17,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-512",
+      "operation": "decapsulation",
+      "tgId": 1,
+      "tcId": 18,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-512",
+      "operation": "decapsulation",
+      "tgId": 1,
+      "tcId": 19,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-512",
+      "operation": "decapsulation",
+      "tgId": 1,
+      "tcId": 20,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-512",
+      "operation": "decapsulation",
+      "tgId": 1,
+      "tcId": 21,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-512",
+      "operation": "decapsulation",
+      "tgId": 1,
+      "tcId": 22,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-512",
+      "operation": "decapsulation",
+      "tgId": 1,
+      "tcId": 23,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-512",
+      "operation": "decapsulation",
+      "tgId": 1,
+      "tcId": 24,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-512",
+      "operation": "decapsulation",
+      "tgId": 1,
+      "tcId": 25,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-768",
+      "operation": "decapsulation",
+      "tgId": 2,
+      "tcId": 26,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-768",
+      "operation": "decapsulation",
+      "tgId": 2,
+      "tcId": 27,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-768",
+      "operation": "decapsulation",
+      "tgId": 2,
+      "tcId": 28,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-768",
+      "operation": "decapsulation",
+      "tgId": 2,
+      "tcId": 29,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-768",
+      "operation": "decapsulation",
+      "tgId": 2,
+      "tcId": 30,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-768",
+      "operation": "decapsulation",
+      "tgId": 2,
+      "tcId": 31,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-768",
+      "operation": "decapsulation",
+      "tgId": 2,
+      "tcId": 32,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-768",
+      "operation": "decapsulation",
+      "tgId": 2,
+      "tcId": 33,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-768",
+      "operation": "decapsulation",
+      "tgId": 2,
+      "tcId": 34,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-768",
+      "operation": "decapsulation",
+      "tgId": 2,
+      "tcId": 35,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-768",
+      "operation": "decapsulation",
+      "tgId": 2,
+      "tcId": 36,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-768",
+      "operation": "decapsulation",
+      "tgId": 2,
+      "tcId": 37,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-768",
+      "operation": "decapsulation",
+      "tgId": 2,
+      "tcId": 38,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-768",
+      "operation": "decapsulation",
+      "tgId": 2,
+      "tcId": 39,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-768",
+      "operation": "decapsulation",
+      "tgId": 2,
+      "tcId": 40,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-768",
+      "operation": "decapsulation",
+      "tgId": 2,
+      "tcId": 41,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-768",
+      "operation": "decapsulation",
+      "tgId": 2,
+      "tcId": 42,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-768",
+      "operation": "decapsulation",
+      "tgId": 2,
+      "tcId": 43,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-768",
+      "operation": "decapsulation",
+      "tgId": 2,
+      "tcId": 44,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-768",
+      "operation": "decapsulation",
+      "tgId": 2,
+      "tcId": 45,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-768",
+      "operation": "decapsulation",
+      "tgId": 2,
+      "tcId": 46,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-768",
+      "operation": "decapsulation",
+      "tgId": 2,
+      "tcId": 47,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-768",
+      "operation": "decapsulation",
+      "tgId": 2,
+      "tcId": 48,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-768",
+      "operation": "decapsulation",
+      "tgId": 2,
+      "tcId": 49,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-768",
+      "operation": "decapsulation",
+      "tgId": 2,
+      "tcId": 50,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-1024",
+      "operation": "decapsulation",
+      "tgId": 3,
+      "tcId": 51,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-1024",
+      "operation": "decapsulation",
+      "tgId": 3,
+      "tcId": 52,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-1024",
+      "operation": "decapsulation",
+      "tgId": 3,
+      "tcId": 53,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-1024",
+      "operation": "decapsulation",
+      "tgId": 3,
+      "tcId": 54,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-1024",
+      "operation": "decapsulation",
+      "tgId": 3,
+      "tcId": 55,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-1024",
+      "operation": "decapsulation",
+      "tgId": 3,
+      "tcId": 56,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-1024",
+      "operation": "decapsulation",
+      "tgId": 3,
+      "tcId": 57,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-1024",
+      "operation": "decapsulation",
+      "tgId": 3,
+      "tcId": 58,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-1024",
+      "operation": "decapsulation",
+      "tgId": 3,
+      "tcId": 59,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-1024",
+      "operation": "decapsulation",
+      "tgId": 3,
+      "tcId": 60,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-1024",
+      "operation": "decapsulation",
+      "tgId": 3,
+      "tcId": 61,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-1024",
+      "operation": "decapsulation",
+      "tgId": 3,
+      "tcId": 62,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-1024",
+      "operation": "decapsulation",
+      "tgId": 3,
+      "tcId": 63,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-1024",
+      "operation": "decapsulation",
+      "tgId": 3,
+      "tcId": 64,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-1024",
+      "operation": "decapsulation",
+      "tgId": 3,
+      "tcId": 65,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-1024",
+      "operation": "decapsulation",
+      "tgId": 3,
+      "tcId": 66,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-1024",
+      "operation": "decapsulation",
+      "tgId": 3,
+      "tcId": 67,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-1024",
+      "operation": "decapsulation",
+      "tgId": 3,
+      "tcId": 68,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-1024",
+      "operation": "decapsulation",
+      "tgId": 3,
+      "tcId": 69,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-1024",
+      "operation": "decapsulation",
+      "tgId": 3,
+      "tcId": 70,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-1024",
+      "operation": "decapsulation",
+      "tgId": 3,
+      "tcId": 71,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-1024",
+      "operation": "decapsulation",
+      "tgId": 3,
+      "tcId": 72,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-1024",
+      "operation": "decapsulation",
+      "tgId": 3,
+      "tcId": 73,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-1024",
+      "operation": "decapsulation",
+      "tgId": 3,
+      "tcId": 74,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-1024",
+      "operation": "decapsulation",
+      "tgId": 3,
+      "tcId": 75,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-512",
+      "operation": "decapsulation",
+      "tgId": 4,
+      "tcId": 76,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-512",
+      "operation": "decapsulation",
+      "tgId": 4,
+      "tcId": 77,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-512",
+      "operation": "decapsulation",
+      "tgId": 4,
+      "tcId": 78,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-512",
+      "operation": "decapsulation",
+      "tgId": 4,
+      "tcId": 79,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-512",
+      "operation": "decapsulation",
+      "tgId": 4,
+      "tcId": 80,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-512",
+      "operation": "decapsulation",
+      "tgId": 4,
+      "tcId": 81,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-512",
+      "operation": "decapsulation",
+      "tgId": 4,
+      "tcId": 82,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-512",
+      "operation": "decapsulation",
+      "tgId": 4,
+      "tcId": 83,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-512",
+      "operation": "decapsulation",
+      "tgId": 4,
+      "tcId": 84,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-512",
+      "operation": "decapsulation",
+      "tgId": 4,
+      "tcId": 85,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-768",
+      "operation": "decapsulation",
+      "tgId": 5,
+      "tcId": 86,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-768",
+      "operation": "decapsulation",
+      "tgId": 5,
+      "tcId": 87,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-768",
+      "operation": "decapsulation",
+      "tgId": 5,
+      "tcId": 88,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-768",
+      "operation": "decapsulation",
+      "tgId": 5,
+      "tcId": 89,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-768",
+      "operation": "decapsulation",
+      "tgId": 5,
+      "tcId": 90,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-768",
+      "operation": "decapsulation",
+      "tgId": 5,
+      "tcId": 91,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-768",
+      "operation": "decapsulation",
+      "tgId": 5,
+      "tcId": 92,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-768",
+      "operation": "decapsulation",
+      "tgId": 5,
+      "tcId": 93,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-768",
+      "operation": "decapsulation",
+      "tgId": 5,
+      "tcId": 94,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-768",
+      "operation": "decapsulation",
+      "tgId": 5,
+      "tcId": 95,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-1024",
+      "operation": "decapsulation",
+      "tgId": 6,
+      "tcId": 96,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-1024",
+      "operation": "decapsulation",
+      "tgId": 6,
+      "tcId": 97,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-1024",
+      "operation": "decapsulation",
+      "tgId": 6,
+      "tcId": 98,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-1024",
+      "operation": "decapsulation",
+      "tgId": 6,
+      "tcId": 99,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-1024",
+      "operation": "decapsulation",
+      "tgId": 6,
+      "tcId": 100,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-1024",
+      "operation": "decapsulation",
+      "tgId": 6,
+      "tcId": 101,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-1024",
+      "operation": "decapsulation",
+      "tgId": 6,
+      "tcId": 102,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-1024",
+      "operation": "decapsulation",
+      "tgId": 6,
+      "tcId": 103,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-1024",
+      "operation": "decapsulation",
+      "tgId": 6,
+      "tcId": 104,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-kem-1024",
+      "operation": "decapsulation",
+      "tgId": 6,
+      "tcId": 105,
+      "expected": "exact-shared-secret",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "ml-dsa-44",
+      "operation": "sigVer",
+      "tgId": 1,
+      "tcId": 6,
+      "expected": "accept",
+      "sourceIsSample": false,
+      "passed": true
+    },
+    {
+      "profile": "ml-dsa-44",
+      "operation": "sigVer",
+      "tgId": 1,
+      "tcId": 1,
+      "expected": "reject",
+      "sourceIsSample": false,
+      "passed": true,
+      "rejectedAt": "verification"
+    },
+    {
+      "profile": "ml-dsa-65",
+      "operation": "sigVer",
+      "tgId": 3,
+      "tcId": 31,
+      "expected": "accept",
+      "sourceIsSample": false,
+      "passed": true
+    },
+    {
+      "profile": "ml-dsa-65",
+      "operation": "sigVer",
+      "tgId": 3,
+      "tcId": 32,
+      "expected": "reject",
+      "sourceIsSample": false,
+      "passed": true,
+      "rejectedAt": "verification"
+    },
+    {
+      "profile": "ml-dsa-87",
+      "operation": "sigVer",
+      "tgId": 5,
+      "tcId": 63,
+      "expected": "accept",
+      "sourceIsSample": false,
+      "passed": true
+    },
+    {
+      "profile": "ml-dsa-87",
+      "operation": "sigVer",
+      "tgId": 5,
+      "tcId": 61,
+      "expected": "reject",
+      "sourceIsSample": false,
+      "passed": true,
+      "rejectedAt": "verification"
+    },
+    {
+      "profile": "slh-dsa-sha2-128f",
+      "operation": "sigVer",
+      "tgId": 1,
+      "tcId": 2,
+      "expected": "accept",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "slh-dsa-sha2-128f",
+      "operation": "sigVer",
+      "tgId": 1,
+      "tcId": 1,
+      "expected": "reject",
+      "sourceIsSample": true,
+      "passed": true,
+      "rejectedAt": "verification"
+    },
+    {
+      "profile": "slh-dsa-sha2-192f",
+      "operation": "sigVer",
+      "tgId": 3,
+      "tcId": 34,
+      "expected": "accept",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "slh-dsa-sha2-192f",
+      "operation": "sigVer",
+      "tgId": 3,
+      "tcId": 29,
+      "expected": "reject",
+      "sourceIsSample": true,
+      "passed": true,
+      "rejectedAt": "verification"
+    },
+    {
+      "profile": "slh-dsa-sha2-256f",
+      "operation": "sigVer",
+      "tgId": 5,
+      "tcId": 64,
+      "expected": "accept",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "slh-dsa-sha2-256f",
+      "operation": "sigVer",
+      "tgId": 5,
+      "tcId": 57,
+      "expected": "reject",
+      "sourceIsSample": true,
+      "passed": true,
+      "rejectedAt": "verification"
+    },
+    {
+      "profile": "slh-dsa-shake-128f",
+      "operation": "sigVer",
+      "tgId": 7,
+      "tcId": 87,
+      "expected": "accept",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "slh-dsa-shake-128f",
+      "operation": "sigVer",
+      "tgId": 7,
+      "tcId": 85,
+      "expected": "reject",
+      "sourceIsSample": true,
+      "passed": true,
+      "rejectedAt": "verification"
+    },
+    {
+      "profile": "slh-dsa-shake-192f",
+      "operation": "sigVer",
+      "tgId": 9,
+      "tcId": 113,
+      "expected": "accept",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "slh-dsa-shake-192f",
+      "operation": "sigVer",
+      "tgId": 9,
+      "tcId": 114,
+      "expected": "reject",
+      "sourceIsSample": true,
+      "passed": true,
+      "rejectedAt": "verification"
+    },
+    {
+      "profile": "slh-dsa-shake-256f",
+      "operation": "sigVer",
+      "tgId": 11,
+      "tcId": 143,
+      "expected": "accept",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "slh-dsa-shake-256f",
+      "operation": "sigVer",
+      "tgId": 11,
+      "tcId": 141,
+      "expected": "reject",
+      "sourceIsSample": true,
+      "passed": true,
+      "rejectedAt": "verification"
+    },
+    {
+      "profile": "slh-dsa-sha2-128s",
+      "operation": "sigVer",
+      "tgId": 19,
+      "tcId": 258,
+      "expected": "accept",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "slh-dsa-sha2-128s",
+      "operation": "sigVer",
+      "tgId": 19,
+      "tcId": 253,
+      "expected": "reject",
+      "sourceIsSample": true,
+      "passed": true,
+      "rejectedAt": "verification"
+    },
+    {
+      "profile": "slh-dsa-sha2-192s",
+      "operation": "sigVer",
+      "tgId": 21,
+      "tcId": 284,
+      "expected": "accept",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "slh-dsa-sha2-192s",
+      "operation": "sigVer",
+      "tgId": 21,
+      "tcId": 281,
+      "expected": "reject",
+      "sourceIsSample": true,
+      "passed": true,
+      "rejectedAt": "verification"
+    },
+    {
+      "profile": "slh-dsa-sha2-256s",
+      "operation": "sigVer",
+      "tgId": 23,
+      "tcId": 319,
+      "expected": "accept",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "slh-dsa-sha2-256s",
+      "operation": "sigVer",
+      "tgId": 23,
+      "tcId": 309,
+      "expected": "reject",
+      "sourceIsSample": true,
+      "passed": true,
+      "rejectedAt": "verification"
+    },
+    {
+      "profile": "slh-dsa-shake-128s",
+      "operation": "sigVer",
+      "tgId": 25,
+      "tcId": 342,
+      "expected": "accept",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "slh-dsa-shake-128s",
+      "operation": "sigVer",
+      "tgId": 25,
+      "tcId": 337,
+      "expected": "reject",
+      "sourceIsSample": true,
+      "passed": true,
+      "rejectedAt": "verification"
+    },
+    {
+      "profile": "slh-dsa-shake-192s",
+      "operation": "sigVer",
+      "tgId": 27,
+      "tcId": 368,
+      "expected": "accept",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "slh-dsa-shake-192s",
+      "operation": "sigVer",
+      "tgId": 27,
+      "tcId": 365,
+      "expected": "reject",
+      "sourceIsSample": true,
+      "passed": true,
+      "rejectedAt": "verification"
+    },
+    {
+      "profile": "slh-dsa-shake-256s",
+      "operation": "sigVer",
+      "tgId": 29,
+      "tcId": 399,
+      "expected": "accept",
+      "sourceIsSample": true,
+      "passed": true
+    },
+    {
+      "profile": "slh-dsa-shake-256s",
+      "operation": "sigVer",
+      "tgId": 29,
+      "tcId": 393,
+      "expected": "reject",
+      "sourceIsSample": true,
+      "passed": true,
+      "rejectedAt": "verification"
+    }
+  ],
+  "limitations": [
+    "This is a selected offline known-answer suite, not an exhaustive ACVP validation or an ACVTS certificate.",
+    "ML-KEM encapDecap and SLH-DSA projections are marked isSample=true; the report preserves that source status.",
+    "ML-KEM encapsulation vectors are exercised through decapsulation because the Node API does not accept deterministic encapsulation randomness.",
+    "Hedged signature generation is not compared byte-for-byte; external pure signature verification covers valid and invalid cases.",
+    "Known-answer success does not establish protocol interoperability, HSM key custody, CMVP validation, or production approval."
+  ]
+}

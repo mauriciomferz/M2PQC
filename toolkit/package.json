@@ -1,0 +1,49 @@
+{
+  "name": "@m2pqc/exposure-toolkit",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "Local-first cryptographic exposure discovery, CBOM enrichment, and remediation toolkit",
+  "files": [
+    "dist/",
+    "src/",
+    "scripts/",
+    "tests/",
+    "synthetic-app/",
+    "engine/cryptoscan/",
+    "schemas/",
+    "qualification/vectors/",
+    "qualification/output/",
+    "tsconfig.json",
+    "README.md",
+    "CREDITS.md"
+  ],
+  "bin": {
+    "m2pqc-scan": "dist/cli.js"
+  },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "build": "tsc -p tsconfig.json",
+    "test:engine": "go -C engine/cryptoscan test ./...",
+    "test": "npm run build && npm run test:engine && node --test tests/*.test.mjs",
+    "demo": "npm run build && node dist/cli.js scan synthetic-app --out demo-output --demo --fail-on none",
+    "validate:demo": "node dist/cli.js validate demo-output/cbom.json",
+    "qualify": "npm run build && node dist/cli.js qualify all --out qualification/output",
+    "vectors:check": "node scripts/fetch-nist-vectors.mjs --check",
+    "ci": "npm run vectors:check && npm run qualify && npm test && npm audit --omit=dev"
+  },
+  "dependencies": {
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "commander": "^14.0.2",
+    "minimatch": "^11.0.31"
+  },
+  "devDependencies": {
+    "@noble/post-quantum": "0.8.1",
+    "@types/node": "^24.10.1",
+    "typescript": "~5.9.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

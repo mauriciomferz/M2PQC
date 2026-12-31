@@ -1,0 +1,82 @@
+# PRIVATE TRUST ONLY. Requires cert-manager v1.22+ with MLDSAPrivateKeys enabled
+# on BOTH controller and webhook. Not an ACME or public-browser profile.
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: mldsa-selfsigned-issuer
+  namespace: pki-private
+  annotations:
+    m2pqc.io/trust-domain: private-experimental
+    m2pqc.io/public-trust: unsupported
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: mldsa-private-root
+  namespace: pki-private
+  annotations:
+    m2pqc.io/trust-domain: private-experimental
+    m2pqc.io/public-trust: unsupported
+spec:
+  isCA: true
+  secretName: mldsa-private-root
+  commonName: M2PQC private ML-DSA root
+  subject:
+    organizations:
+      - M2PQC private trust only
+  usages:
+    - digital signature
+    - cert sign
+    - crl sign
+  duration: 87600h
+  renewBefore: 2160h
+  privateKey:
+    algorithm: MLDSA
+    size: 65
+    rotationPolicy: Always
+  issuerRef:
+    group: cert-manager.io
+    kind: Issuer
+    name: mldsa-selfsigned-issuer
+---
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: mldsa-private-ca
+  namespace: pki-private
+  annotations:
+    m2pqc.io/trust-domain: private-experimental
+    m2pqc.io/public-trust: unsupported
+spec:
+  ca:
+    secretName: mldsa-private-root
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: mldsa-private-service
+  namespace: pki-private
+  annotations:
+    m2pqc.io/trust-domain: private-experimental
+    m2pqc.io/public-trust: unsupported
+spec:
+  secretName: mldsa-private-service
+  commonName: service.private.example
+  dnsNames:
+    - service.private.example
+  usages:
+    - digital signature
+    - server auth
+    - client auth
+  duration: 2160h
+  renewBefore: 360h
+  privateKey:
+    algorithm: MLDSA
+    size: 65
+    rotationPolicy: Always
+  issuerRef:
+    group: cert-manager.io
+    kind: Issuer
+    name: mldsa-private-ca

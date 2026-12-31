@@ -1,0 +1,8 @@
+{
+  "name": "m2pqc-synthetic-demo",
+  "private": true,
+  "dependencies": {
+    "jsonwebtoken": "9.0.2",
+    "jose": "6.0.0"
+  }
+}

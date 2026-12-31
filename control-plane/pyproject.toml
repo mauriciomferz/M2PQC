@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "m2pqc-control-plane"
+version = "0.1.0"
+description = "Private M2PQC provenance-bound signing and transparency control plane"
+requires-python = ">=3.11"
+dependencies = ["cryptography>=41"]
+
+[project.scripts]
+m2pqc-pqc-token = "m2pqc.pqc_token_cli:main"
+m2pqc-tls-qualify = "m2pqc.tls_qualification:main"
+
+[project.optional-dependencies]
+postgres = ["psycopg[binary]>=3.1"]
+hsm = ["PyKCS11>=1.5"]
+object-storage = ["boto3>=1.34"]
+release = ["PyYAML>=6"]
+
+[tool.setuptools.package-data]
+m2pqc = ["migrations/postgresql/*.sql"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-dir]
+"" = "src"

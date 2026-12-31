@@ -1,0 +1,113 @@
+name: PQC qualification release gate
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pqc-qualification-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qualification:
+    name: qualification
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CI: true
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install the qualified Node.js runtime
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26.15.1
+          cache: npm
+          cache-dependency-path: |
+            toolkit/package-lock.json
+            app/package-lock.json
+
+      - name: Install toolkit dependencies exactly
+        working-directory: toolkit
+        run: npm ci
+
+      - name: Run the blocking qualification gate
+        working-directory: toolkit
+        run: npm run ci
+
+      - name: Publish qualification evidence
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: m2pqc-qualification-${{ github.sha }}
+          path: |
+            toolkit/qualification/output/nist-kat.json
+            toolkit/qualification/output/interoperability.json
+            toolkit/qualification/output/qualification-summary.json
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Install app dependencies exactly
+        working-directory: app
+        run: npm ci
+
+      - name: Synchronize tested evidence into the app
+        working-directory: app
+        run: npm run sync:qualification
+
+      - name: Build and audit the app
+        working-directory: app
+        run: |
+          npm run lint
+          npm run build
+          npm audit --omit=dev
+
+  pki-automation:
+    name: pki-automation
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CI: true
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install the qualified Node.js runtime
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26.15.1
+          cache: npm
+          cache-dependency-path: pki-automation/package-lock.json
+
+      - name: Install PKI automation dependencies exactly
+        working-directory: pki-automation
+        run: npm ci
+
+      - name: Run tests, full PQC qualification, and audit
+        working-directory: pki-automation
+        run: npm run ci
+
+      - name: Package PKI automation and record SHA-256
+        working-directory: pki-automation
+        run: |
+          tarball="$(npm pack --silent)"
+          sha256sum "$tarball" > "$tarball.sha256"
+          cat "$tarball.sha256"
+
+      - name: Publish PKI package and qualification evidence
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: m2pqc-pki-automation-${{ github.sha }}
+          path: |
+            pki-automation/*.tgz
+            pki-automation/*.tgz.sha256
+            pki-automation/qualification/output/*.json
+          if-no-files-found: error
+          retention-days: 30

@@ -1,0 +1,1150 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "M2PQC Exposure Toolkit",
+          "version": "0.1.0",
+          "informationUri": "https://cyclonedx.org/capabilities/cbom/",
+          "rules": [
+            {
+              "id": "M2-SECRET-001",
+              "name": "ExposedserviceAPIcredential",
+              "shortDescription": {
+                "text": "Exposed service API credential"
+              },
+              "fullDescription": {
+                "text": "A service credential appears to be stored directly in source or configuration. Its value is intentionally excluded from every report."
+              },
+              "help": {
+                "text": "Revoke or rotate the credential, remove it from source and history, move it to an approved secrets manager, and review recent usage for misuse.",
+                "markdown": "**Action:** Revoke or rotate the credential, remove it from source and history, move it to an approved secrets manager, and review recent usage for misuse."
+              },
+              "properties": {
+                "tags": [
+                  "Credential Exposure",
+                  "NOT_APPLICABLE",
+                  "secret",
+                  "api-key",
+                  "redacted",
+                  "contain-immediately"
+                ]
+              }
+            },
+            {
+              "id": "CERT-VALIDATION-BYPASS-001",
+              "name": "CertificateValidationBypass",
+              "shortDescription": {
+                "text": "Certificate Validation Bypass"
+              },
+              "fullDescription": {
+                "text": "Certificate validation is disabled. Critical security vulnerability enabling MITM attacks."
+              },
+              "help": {
+                "text": "Enable certificate validation immediately. Use proper CA certificates for verification.",
+                "markdown": "**Action:** Enable certificate validation immediately. Use proper CA certificates for verification."
+              },
+              "properties": {
+                "tags": [
+                  "Configuration",
+                  "NOT_APPLICABLE",
+                  "certificate",
+                  "validation",
+                  "critical",
+                  "mitm"
+                ]
+              }
+            },
+            {
+              "id": "M2-AES-ECB-001",
+              "name": "AESusedinECBmode",
+              "shortDescription": {
+                "text": "AES used in ECB mode"
+              },
+              "fullDescription": {
+                "text": "ECB mode does not hide patterns across blocks and is unsuitable for general data encryption."
+              },
+              "help": {
+                "text": "Replace ECB with an authenticated encryption mode such as AES-GCM, using unique nonces and a reviewed key-management design.",
+                "markdown": "**Action:** Replace ECB with an authenticated encryption mode such as AES-GCM, using unique nonces and a reviewed key-management design."
+              },
+              "properties": {
+                "tags": [
+                  "Weak Cryptographic Mode",
+                  "PARTIAL",
+                  "aes",
+                  "ecb",
+                  "classical-weakness"
+                ]
+              }
+            },
+            {
+              "id": "SHA1-001",
+              "name": "SHA1HashFunction",
+              "shortDescription": {
+                "text": "SHA-1 Hash Function"
+              },
+              "fullDescription": {
+                "text": "SHA-1 detected. SHA-1 has practical collision attacks (SHAttered) and is deprecated."
+              },
+              "help": {
+                "text": "Replace with SHA-256 or SHA-3.",
+                "markdown": "**Action:** Replace with SHA-256 or SHA-3."
+              },
+              "properties": {
+                "tags": [
+                  "Deprecated Hash",
+                  "NOT_APPLICABLE",
+                  "deprecated",
+                  "collision-vulnerable"
+                ]
+              }
+            },
+            {
+              "id": "RSA-001",
+              "name": "RSAAlgorithm",
+              "shortDescription": {
+                "text": "RSA Algorithm"
+              },
+              "fullDescription": {
+                "text": "RSA algorithm detected. RSA is vulnerable to Shor's algorithm and will be broken by cryptographically relevant quantum computers."
+              },
+              "help": {
+                "text": "Migrate to ML-KEM (FIPS 203) for key encapsulation or use hybrid RSA + ML-KEM during transition.",
+                "markdown": "**Action:** Migrate to ML-KEM (FIPS 203) for key encapsulation or use hybrid RSA + ML-KEM during transition."
+              },
+              "properties": {
+                "tags": [
+                  "Asymmetric Encryption",
+                  "VULNERABLE",
+                  "asymmetric",
+                  "quantum-vulnerable",
+                  "key-exchange"
+                ]
+              }
+            },
+            {
+              "id": "KEY-001",
+              "name": "PrivateKeyHeader",
+              "shortDescription": {
+                "text": "Private Key Header"
+              },
+              "fullDescription": {
+                "text": "Private key found in source code. This is a critical security issue."
+              },
+              "help": {
+                "text": "Remove private keys from source code. Use secure key management (HSM, vault).",
+                "markdown": "**Action:** Remove private keys from source code. Use secure key management (HSM, vault)."
+              },
+              "properties": {
+                "tags": [
+                  "Secret Detection",
+                  "NOT_APPLICABLE",
+                  "secret",
+                  "key",
+                  "critical"
+                ]
+              }
+            },
+            {
+              "id": "M2-JWT-RSA-001",
+              "name": "JWTprotectedbyanRSAsignature",
+              "shortDescription": {
+                "text": "JWT protected by an RSA signature"
+              },
+              "fullDescription": {
+                "text": "A JWT algorithm identifier selects an RSA-based signature, which is vulnerable to Shor’s algorithm."
+              },
+              "help": {
+                "text": "Plan token-signature migration to ML-DSA or a hybrid approach. Measure token size and verifier interoperability before changing production issuers.",
+                "markdown": "**Action:** Plan token-signature migration to ML-DSA or a hybrid approach. Measure token size and verifier interoperability before changing production issuers."
+              },
+              "properties": {
+                "tags": [
+                  "Signature Exposure",
+                  "VULNERABLE",
+                  "jwt",
+                  "signature",
+                  "trust-now-forge-later"
+                ]
+              }
+            },
+            {
+              "id": "M2-PQC-TRANSPORT-001",
+              "name": "ReviewPQCtokentransportsize",
+              "shortDescription": {
+                "text": "Review PQC token transport size"
+              },
+              "fullDescription": {
+                "text": "This file selects ML-DSA and also writes a cookie. If the cookie carries an ML-DSA token, browser and proxy size limits can break authentication."
+              },
+              "help": {
+                "text": "Measure the complete signed token and header size. Prefer reference-based sessions for cookies or explicitly validated header limits; test browsers, proxies, and ingress tiers.",
+                "markdown": "**Action:** Measure the complete signed token and header size. Prefer reference-based sessions for cookies or explicitly validated header limits; test browsers, proxies, and ingress tiers."
+              },
+              "properties": {
+                "tags": [
+                  "Token Transport",
+                  "UNKNOWN",
+                  "pqc",
+                  "token-size",
+                  "cookie",
+                  "interoperability"
+                ]
+              }
+            },
+            {
+              "id": "KEYSIZE-001",
+              "name": "HardcodedKeySize",
+              "shortDescription": {
+                "text": "Hardcoded Key Size"
+              },
+              "fullDescription": {
+                "text": "Hardcoded key size detected. Review to ensure adequate security level."
+              },
+              "help": {
+                "text": "Ensure key sizes meet current requirements. Use configuration for flexibility.",
+                "markdown": "**Action:** Ensure key sizes meet current requirements. Use configuration for flexibility."
+              },
+              "properties": {
+                "tags": [
+                  "Configuration",
+                  "NOT_APPLICABLE",
+                  "configuration",
+                  "key-size"
+                ]
+              }
+            },
+            {
+              "id": "DEP-jose-package.json",
+              "name": "CryptoLibraryDependency",
+              "shortDescription": {
+                "text": "Crypto Library Dependency"
+              },
+              "fullDescription": {
+                "text": "JavaScript Object Signing and Encryption (Algorithms: RSA, ECDSA, EdDSA, AES)"
+              },
+              "help": {
+                "text": "Plan migration to a PQC-capable library or enable hybrid mode when available.",
+                "markdown": "**Action:** Plan migration to a PQC-capable library or enable hybrid mode when available."
+              },
+              "properties": {
+                "tags": [
+                  "dependency",
+                  "VULNERABLE",
+                  "javascript"
+                ]
+              }
+            },
+            {
+              "id": "M2-DEPENDENCY-001",
+              "name": "Resolvedcryptographicdependencyjsonwebtoken",
+              "shortDescription": {
+                "text": "Resolved cryptographic dependency: jsonwebtoken"
+              },
+              "fullDescription": {
+                "text": "A cryptography-related package appears in the resolved dependency tree. Presence alone is not a vulnerability; reachability and usage require review."
+              },
+              "help": {
+                "text": "Map signing, verification, encryption, and key-establishment paths through this dependency and check for PQC-capable versions or wrappers.",
+                "markdown": "**Action:** Map signing, verification, encryption, and key-establishment paths through this dependency and check for PQC-capable versions or wrappers."
+              },
+              "properties": {
+                "tags": [
+                  "Resolved Crypto Dependency",
+                  "UNKNOWN",
+                  "dependency",
+                  "transitive-inventory"
+                ]
+              }
+            },
+            {
+              "id": "AES-001",
+              "name": "AESAlgorithm",
+              "shortDescription": {
+                "text": "AES Algorithm"
+              },
+              "fullDescription": {
+                "text": "AES detected. AES-256 provides adequate quantum resistance. AES-128 security is reduced to 64-bit against Grover's algorithm."
+              },
+              "help": {
+                "text": "Use AES-256 for quantum resistance. Avoid AES-ECB mode.",
+                "markdown": "**Action:** Use AES-256 for quantum resistance. Avoid AES-ECB mode."
+              },
+              "properties": {
+                "tags": [
+                  "Symmetric Encryption",
+                  "PARTIAL",
+                  "symmetric",
+                  "quantum-partial"
+                ]
+              }
+            },
+            {
+              "id": "LIB-PY-001",
+              "name": "PythonCryptoImport",
+              "shortDescription": {
+                "text": "Python Crypto Import"
+              },
+              "fullDescription": {
+                "text": "Python cryptography library import detected. Review usage for quantum-vulnerable algorithms."
+              },
+              "help": {
+                "text": "Audit crypto operations in this file for quantum vulnerability.",
+                "markdown": "**Action:** Audit crypto operations in this file for quantum vulnerability."
+              },
+              "properties": {
+                "tags": [
+                  "Library Import",
+                  "UNKNOWN",
+                  "library",
+                  "python",
+                  "audit"
+                ]
+              }
+            },
+            {
+              "id": "PQC-MLDSA-001",
+              "name": "MLDSADigitalSignature",
+              "shortDescription": {
+                "text": "ML-DSA Digital Signature"
+              },
+              "fullDescription": {
+                "text": "ML-DSA (FIPS 204) post-quantum digital signature detected. This is quantum-safe."
+              },
+              "help": {
+                "text": "ML-DSA is NIST-approved and quantum-safe. Recommended for digital signatures.",
+                "markdown": "**Action:** ML-DSA is NIST-approved and quantum-safe. Recommended for digital signatures."
+              },
+              "properties": {
+                "tags": [
+                  "Post-Quantum Cryptography",
+                  "SAFE",
+                  "pqc",
+                  "quantum-safe",
+                  "signature",
+                  "fips-204"
+                ]
+              }
+            },
+            {
+              "id": "PQC-MLKEM-001",
+              "name": "MLKEMKeyEncapsulation",
+              "shortDescription": {
+                "text": "ML-KEM Key Encapsulation"
+              },
+              "fullDescription": {
+                "text": "ML-KEM (FIPS 203) post-quantum key encapsulation detected. This is quantum-safe."
+              },
+              "help": {
+                "text": "ML-KEM is NIST-approved and quantum-safe. Recommended for key exchange.",
+                "markdown": "**Action:** ML-KEM is NIST-approved and quantum-safe. Recommended for key exchange."
+              },
+              "properties": {
+                "tags": [
+                  "Post-Quantum Cryptography",
+                  "SAFE",
+                  "pqc",
+                  "quantum-safe",
+                  "kem",
+                  "fips-203"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "M2-SECRET-001",
+          "level": "error",
+          "message": {
+            "text": "Exposed service API credential. Revoke or rotate the credential, remove it from source and history, move it to an approved secrets manager, and review recent usage for misuse."
+          },
+          "rank": 100,
+          "partialFingerprints": {
+            "m2pqcFindingId": "m2-cd92c2ccb4cc8079"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/auth.ts"
+                },
+                "region": {
+                  "startLine": 13,
+                  "startColumn": 14,
+                  "snippet": {
+                    "text": "export const serviceApiKey = '[REDACTED]'"
+                  }
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "critical",
+            "priority": 100,
+            "environment": "production",
+            "service": "payments-demo",
+            "owner": "platform-security@example.test",
+            "quantumRisk": "NOT_APPLICABLE",
+            "status": "new",
+            "evidenceRedacted": true
+          }
+        },
+        {
+          "ruleId": "CERT-VALIDATION-BYPASS-001",
+          "level": "error",
+          "message": {
+            "text": "Certificate Validation Bypass. Enable certificate validation immediately. Use proper CA certificates for verification."
+          },
+          "rank": 100,
+          "partialFingerprints": {
+            "m2pqcFindingId": "m2-a29cc23d4b4a03f0"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/legacy.py"
+                },
+                "region": {
+                  "startLine": 7,
+                  "startColumn": 57,
+                  "snippet": {
+                    "text": "response = requests.get('https://service.example.test', verify=False)"
+                  }
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "critical",
+            "priority": 100,
+            "environment": "production",
+            "service": "payments-demo",
+            "owner": "platform-security@example.test",
+            "quantumRisk": "NOT_APPLICABLE",
+            "status": "new",
+            "evidenceRedacted": true
+          }
+        },
+        {
+          "ruleId": "M2-AES-ECB-001",
+          "level": "error",
+          "message": {
+            "text": "AES used in ECB mode. Replace ECB with an authenticated encryption mode such as AES-GCM, using unique nonces and a reviewed key-management design."
+          },
+          "rank": 99,
+          "partialFingerprints": {
+            "m2pqcFindingId": "m2-5f847068c4eaf8ce"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/legacy.py"
+                },
+                "region": {
+                  "startLine": 6,
+                  "startColumn": 48,
+                  "snippet": {
+                    "text": "cipher = AES.new(b'0123456789abcdef', AES.MODE_ECB)"
+                  }
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "critical",
+            "priority": 99,
+            "environment": "production",
+            "service": "payments-demo",
+            "owner": "platform-security@example.test",
+            "quantumRisk": "PARTIAL",
+            "status": "new",
+            "evidenceRedacted": true
+          }
+        },
+        {
+          "ruleId": "SHA1-001",
+          "level": "error",
+          "message": {
+            "text": "SHA-1 Hash Function. Replace with SHA-256 or SHA-3."
+          },
+          "rank": 94,
+          "partialFingerprints": {
+            "m2pqcFindingId": "m2-a7525164e47fd508"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/auth.ts"
+                },
+                "region": {
+                  "startLine": 9,
+                  "startColumn": 29,
+                  "snippet": {
+                    "text": "return crypto.createHash('sha1').update(value).digest('hex')"
+                  }
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "critical",
+            "priority": 94,
+            "environment": "production",
+            "service": "payments-demo",
+            "owner": "platform-security@example.test",
+            "quantumRisk": "NOT_APPLICABLE",
+            "status": "new",
+            "evidenceRedacted": true
+          }
+        },
+        {
+          "ruleId": "RSA-001",
+          "level": "error",
+          "message": {
+            "text": "RSA Algorithm. Migrate to ML-KEM (FIPS 203) for key encapsulation or use hybrid RSA + ML-KEM during transition."
+          },
+          "rank": 94,
+          "partialFingerprints": {
+            "m2pqcFindingId": "m2-19f69f882e12ae0f"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/legacy.py"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 55,
+                  "snippet": {
+                    "text": "from cryptography.hazmat.primitives.asymmetric import rsa"
+                  }
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "critical",
+            "priority": 94,
+            "environment": "production",
+            "service": "payments-demo",
+            "owner": "platform-security@example.test",
+            "quantumRisk": "VULNERABLE",
+            "status": "new",
+            "evidenceRedacted": true
+          }
+        },
+        {
+          "ruleId": "RSA-001",
+          "level": "error",
+          "message": {
+            "text": "RSA Algorithm. Migrate to ML-KEM (FIPS 203) for key encapsulation or use hybrid RSA + ML-KEM during transition."
+          },
+          "rank": 94,
+          "partialFingerprints": {
+            "m2pqcFindingId": "m2-e534d6d543eace69"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/legacy.py"
+                },
+                "region": {
+                  "startLine": 5,
+                  "startColumn": 15,
+                  "snippet": {
+                    "text": "private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)"
+                  }
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "critical",
+            "priority": 94,
+            "environment": "production",
+            "service": "payments-demo",
+            "owner": "platform-security@example.test",
+            "quantumRisk": "VULNERABLE",
+            "status": "new",
+            "evidenceRedacted": true
+          }
+        },
+        {
+          "ruleId": "M2-SECRET-001",
+          "level": "error",
+          "message": {
+            "text": "Exposed service API credential. Revoke or rotate the credential, remove it from source and history, move it to an approved secrets manager, and review recent usage for misuse."
+          },
+          "rank": 92,
+          "partialFingerprints": {
+            "m2pqcFindingId": "m2-e725f63a000c3f47"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "config/nonprod.env"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "snippet": {
+                    "text": "PAYMENT_API_KEY=[REDACTED]"
+                  }
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "critical",
+            "priority": 92,
+            "environment": "nonprod",
+            "service": "payments-demo",
+            "owner": "identity-team@example.test",
+            "quantumRisk": "NOT_APPLICABLE",
+            "status": "new",
+            "evidenceRedacted": true
+          }
+        },
+        {
+          "ruleId": "KEY-001",
+          "level": "error",
+          "message": {
+            "text": "Private Key Header. Remove private keys from source code. Use secure key management (HSM, vault)."
+          },
+          "rank": 92,
+          "partialFingerprints": {
+            "m2pqcFindingId": "m2-3b97dcd3e788dc75"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "keys/service.key"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "snippet": {
+                    "text": "[PRIVATE KEY MATERIAL REDACTED]"
+                  }
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "critical",
+            "priority": 92,
+            "environment": "nonprod",
+            "service": "payments-demo",
+            "owner": "identity-team@example.test",
+            "quantumRisk": "NOT_APPLICABLE",
+            "status": "new",
+            "evidenceRedacted": true
+          }
+        },
+        {
+          "ruleId": "M2-JWT-RSA-001",
+          "level": "error",
+          "message": {
+            "text": "JWT protected by an RSA signature. Plan token-signature migration to ML-DSA or a hybrid approach. Measure token size and verifier interoperability before changing production issuers."
+          },
+          "rank": 92,
+          "partialFingerprints": {
+            "m2pqcFindingId": "m2-d812abf943ea7656"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/auth.ts"
+                },
+                "region": {
+                  "startLine": 5,
+                  "startColumn": 54,
+                  "snippet": {
+                    "text": "return jwt.sign(payload, privateKey, { algorithm: 'RS256' })"
+                  }
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "critical",
+            "priority": 92,
+            "environment": "production",
+            "service": "payments-demo",
+            "owner": "platform-security@example.test",
+            "quantumRisk": "VULNERABLE",
+            "status": "new",
+            "evidenceRedacted": true
+          }
+        },
+        {
+          "ruleId": "M2-PQC-TRANSPORT-001",
+          "level": "error",
+          "message": {
+            "text": "Review PQC token transport size. Measure the complete signed token and header size. Prefer reference-based sessions for cookies or explicitly validated header limits; test browsers, proxies, and ingress tiers."
+          },
+          "rank": 92,
+          "partialFingerprints": {
+            "m2pqcFindingId": "m2-453eeeaabbe7edde"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/auth.ts"
+                },
+                "region": {
+                  "startLine": 17,
+                  "startColumn": 12,
+                  "snippet": {
+                    "text": "response.cookie('session', token, { httpOnly: true, secure: true })"
+                  }
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "critical",
+            "priority": 92,
+            "environment": "production",
+            "service": "payments-demo",
+            "owner": "platform-security@example.test",
+            "quantumRisk": "UNKNOWN",
+            "status": "new",
+            "evidenceRedacted": true
+          }
+        },
+        {
+          "ruleId": "KEYSIZE-001",
+          "level": "warning",
+          "message": {
+            "text": "Hardcoded Key Size. Ensure key sizes meet current requirements. Use configuration for flexibility."
+          },
+          "rank": 49,
+          "partialFingerprints": {
+            "m2pqcFindingId": "m2-802d1fe1e01ba52c"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/legacy.py"
+                },
+                "region": {
+                  "startLine": 5,
+                  "startColumn": 63,
+                  "snippet": {
+                    "text": "private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)"
+                  }
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "medium",
+            "priority": 49,
+            "environment": "production",
+            "service": "payments-demo",
+            "owner": "platform-security@example.test",
+            "quantumRisk": "NOT_APPLICABLE",
+            "status": "new",
+            "evidenceRedacted": true
+          }
+        },
+        {
+          "ruleId": "DEP-jose-package.json",
+          "level": "warning",
+          "message": {
+            "text": "Crypto Library Dependency. Plan migration to a PQC-capable library or enable hybrid mode when available."
+          },
+          "rank": 45,
+          "partialFingerprints": {
+            "m2pqcFindingId": "m2-7c7df9df1a69745e"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package.json"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "snippet": {
+                    "text": "Version: 6.0.0"
+                  }
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "medium",
+            "priority": 45,
+            "environment": "nonprod",
+            "service": "payments-demo",
+            "owner": "identity-team@example.test",
+            "quantumRisk": "VULNERABLE",
+            "status": "new",
+            "evidenceRedacted": true
+          }
+        },
+        {
+          "ruleId": "M2-DEPENDENCY-001",
+          "level": "note",
+          "message": {
+            "text": "Resolved cryptographic dependency: jsonwebtoken. Map signing, verification, encryption, and key-establishment paths through this dependency and check for PQC-capable versions or wrappers."
+          },
+          "rank": 34,
+          "partialFingerprints": {
+            "m2pqcFindingId": "m2-739ceff51ba73864"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package-lock.json"
+                },
+                "region": {
+                  "startLine": 6,
+                  "startColumn": 1,
+                  "snippet": {
+                    "text": "Resolved dependency: jsonwebtoken@9.0.2"
+                  }
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "low",
+            "priority": 34,
+            "environment": "nonprod",
+            "service": "payments-demo",
+            "owner": "identity-team@example.test",
+            "quantumRisk": "UNKNOWN",
+            "status": "new",
+            "evidenceRedacted": true
+          }
+        },
+        {
+          "ruleId": "M2-DEPENDENCY-001",
+          "level": "note",
+          "message": {
+            "text": "Resolved cryptographic dependency: jose. Map signing, verification, encryption, and key-establishment paths through this dependency and check for PQC-capable versions or wrappers."
+          },
+          "rank": 34,
+          "partialFingerprints": {
+            "m2pqcFindingId": "m2-3e4c126a87c05070"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package-lock.json"
+                },
+                "region": {
+                  "startLine": 7,
+                  "startColumn": 1,
+                  "snippet": {
+                    "text": "Resolved dependency: jose@6.0.0"
+                  }
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "low",
+            "priority": 34,
+            "environment": "nonprod",
+            "service": "payments-demo",
+            "owner": "identity-team@example.test",
+            "quantumRisk": "UNKNOWN",
+            "status": "new",
+            "evidenceRedacted": true
+          }
+        },
+        {
+          "ruleId": "M2-DEPENDENCY-001",
+          "level": "note",
+          "message": {
+            "text": "Resolved cryptographic dependency: elliptic. Map signing, verification, encryption, and key-establishment paths through this dependency and check for PQC-capable versions or wrappers."
+          },
+          "rank": 34,
+          "partialFingerprints": {
+            "m2pqcFindingId": "m2-201c67e5bd4598f1"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package-lock.json"
+                },
+                "region": {
+                  "startLine": 8,
+                  "startColumn": 1,
+                  "snippet": {
+                    "text": "Resolved dependency: elliptic@6.6.1"
+                  }
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "low",
+            "priority": 34,
+            "environment": "nonprod",
+            "service": "payments-demo",
+            "owner": "identity-team@example.test",
+            "quantumRisk": "UNKNOWN",
+            "status": "new",
+            "evidenceRedacted": true
+          }
+        },
+        {
+          "ruleId": "AES-001",
+          "level": "note",
+          "message": {
+            "text": "AES Algorithm. Use AES-256 for quantum resistance. Avoid AES-ECB mode."
+          },
+          "rank": 29,
+          "partialFingerprints": {
+            "m2pqcFindingId": "m2-9981466f77196caf"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/legacy.py"
+                },
+                "region": {
+                  "startLine": 2,
+                  "startColumn": 27,
+                  "snippet": {
+                    "text": "from Crypto.Cipher import AES"
+                  }
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "low",
+            "priority": 29,
+            "environment": "production",
+            "service": "payments-demo",
+            "owner": "platform-security@example.test",
+            "quantumRisk": "PARTIAL",
+            "status": "new",
+            "evidenceRedacted": true
+          }
+        },
+        {
+          "ruleId": "AES-001",
+          "level": "note",
+          "message": {
+            "text": "AES Algorithm. Use AES-256 for quantum resistance. Avoid AES-ECB mode."
+          },
+          "rank": 29,
+          "partialFingerprints": {
+            "m2pqcFindingId": "m2-75bfb23b9a3e93c9"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/legacy.py"
+                },
+                "region": {
+                  "startLine": 6,
+                  "startColumn": 10,
+                  "snippet": {
+                    "text": "cipher = AES.new(b'0123456789abcdef', AES.MODE_ECB)"
+                  }
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "low",
+            "priority": 29,
+            "environment": "production",
+            "service": "payments-demo",
+            "owner": "platform-security@example.test",
+            "quantumRisk": "PARTIAL",
+            "status": "new",
+            "evidenceRedacted": true
+          }
+        },
+        {
+          "ruleId": "LIB-PY-001",
+          "level": "note",
+          "message": {
+            "text": "Python Crypto Import. Audit crypto operations in this file for quantum vulnerability."
+          },
+          "rank": 15,
+          "partialFingerprints": {
+            "m2pqcFindingId": "m2-3b9e43960baec70e"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/legacy.py"
+                },
+                "region": {
+                  "startLine": 1,
+                  "startColumn": 1,
+                  "snippet": {
+                    "text": "from cryptography.hazmat.primitives.asymmetric import rsa"
+                  }
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "low",
+            "priority": 15,
+            "environment": "production",
+            "service": "payments-demo",
+            "owner": "platform-security@example.test",
+            "quantumRisk": "UNKNOWN",
+            "status": "new",
+            "evidenceRedacted": true
+          }
+        },
+        {
+          "ruleId": "LIB-PY-001",
+          "level": "note",
+          "message": {
+            "text": "Python Crypto Import. Audit crypto operations in this file for quantum vulnerability."
+          },
+          "rank": 15,
+          "partialFingerprints": {
+            "m2pqcFindingId": "m2-f53c708608f80c0b"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/legacy.py"
+                },
+                "region": {
+                  "startLine": 2,
+                  "startColumn": 1,
+                  "snippet": {
+                    "text": "from Crypto.Cipher import AES"
+                  }
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "low",
+            "priority": 15,
+            "environment": "production",
+            "service": "payments-demo",
+            "owner": "platform-security@example.test",
+            "quantumRisk": "UNKNOWN",
+            "status": "new",
+            "evidenceRedacted": true
+          }
+        },
+        {
+          "ruleId": "PQC-MLDSA-001",
+          "level": "note",
+          "message": {
+            "text": "ML-DSA Digital Signature. ML-DSA is NIST-approved and quantum-safe. Recommended for digital signatures."
+          },
+          "rank": 12,
+          "partialFingerprints": {
+            "m2pqcFindingId": "m2-a4144d0a44ccca6d"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/auth.ts"
+                },
+                "region": {
+                  "startLine": 16,
+                  "startColumn": 22,
+                  "snippet": {
+                    "text": "const algorithm = 'ML-DSA-65'"
+                  }
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "info",
+            "priority": 12,
+            "environment": "production",
+            "service": "payments-demo",
+            "owner": "platform-security@example.test",
+            "quantumRisk": "SAFE",
+            "status": "new",
+            "evidenceRedacted": true
+          }
+        },
+        {
+          "ruleId": "PQC-MLKEM-001",
+          "level": "note",
+          "message": {
+            "text": "ML-KEM Key Encapsulation. ML-KEM is NIST-approved and quantum-safe. Recommended for key exchange."
+          },
+          "rank": 12,
+          "partialFingerprints": {
+            "m2pqcFindingId": "m2-f3efe281eafd76f5"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/legacy.py"
+                },
+                "region": {
+                  "startLine": 8,
+                  "startColumn": 22,
+                  "snippet": {
+                    "text": "next_key_exchange = 'ML-KEM-768'"
+                  }
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "info",
+            "priority": 12,
+            "environment": "production",
+            "service": "payments-demo",
+            "owner": "platform-security@example.test",
+            "quantumRisk": "SAFE",
+            "status": "new",
+            "evidenceRedacted": true
+          }
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": true,
+          "endTimeUtc": "2026-12-29T20:21:36.091Z"
+        }
+      ],
+      "properties": {
+        "redactionVerified": true,
+        "cbomValid": true
+      }
+    }
+  ]
+}

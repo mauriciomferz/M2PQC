@@ -1,0 +1,904 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: m2pqc-system
+  labels:
+    app.kubernetes.io/part-of: m2pqc
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: m2pqc-control-plane
+  namespace: m2pqc-system
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: m2pqc-runtime
+  namespace: m2pqc-system
+data:
+  runtime.json: |
+    {
+      "artifactResolver": {
+        "type": "oci-digest",
+        "registry": "registry.example.invalid",
+        "repository": "REPLACE/WITH/APPROVED/REPOSITORY",
+        "caFile": "/etc/m2pqc/public/registry-ca.pem",
+        "tokenFile": "/var/run/secrets/m2pqc/registry/token"
+      },
+      "evidenceStore": {
+        "type": "s3-object-lock",
+        "bucket": "replace-with-versioned-object-lock-bucket",
+        "prefix": "m2pqc/production",
+        "region": "REPLACE-WITH-REGION",
+        "retentionDays": 365,
+        "endpointUrl": "https://object-storage.example.invalid",
+        "kmsKeyId": "REPLACE-WITH-APPROVED-KMS-KEY"
+      },
+      "artifactKeyId": "production-artifact",
+      "transparencyKeyId": "production-transparency",
+      "transparencyMechanism": "REVIEWED-TRANSPARENCY-MECHANISM",
+      "receiptKeyId": "production-receipt",
+      "receiptMechanism": "Ed25519",
+      "certificateAuthorities": {
+        "production-issuing-ca": {
+          "keyId": "production-ca",
+          "mechanism": "REVIEWED-CA-MECHANISM",
+          "certificateFile": "/etc/m2pqc/public/issuing-ca.pem",
+          "certificateSha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      },
+      "policySecurity": {
+        "signatureFile": "/etc/m2pqc/policy-promotion/policy-signatures.json",
+        "requiredSignatures": 2,
+        "trustedSigners": {
+          "policy-signer-one": {
+            "publicKeyFile": "/etc/m2pqc/public/policy-signer-one.pem",
+            "publicKeySha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "policy-signer-two": {
+            "publicKeyFile": "/etc/m2pqc/public/policy-signer-two.pem",
+            "publicKeySha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        }
+      },
+      "verifier": {
+        "verifierId": "production-independent-verifier",
+        "url": "https://m2pqc-verifier.m2pqc-system.svc.cluster.local:8443",
+        "caFile": "/var/run/secrets/m2pqc/verifier-client/ca.crt",
+        "certificateFile": "/var/run/secrets/m2pqc/verifier-client/tls.crt",
+        "privateKeyFile": "/var/run/secrets/m2pqc/verifier-client/tls.key"
+      },
+      "trustedBuilders": {
+        "REPLACE-WITH-PRODUCTION-BUILDER": {
+          "publicKeyFile": "/etc/m2pqc/public/builder.pem",
+          "publicKeySha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      },
+      "logId": "REPLACE-WITH-PRODUCTION-LOG-ID",
+      "requiredWitnesses": 2,
+      "witnesses": [
+        {
+          "witnessId": "witness-one",
+          "url": "https://witness-one.m2pqc-witness.svc.cluster.local",
+          "publicKeyFile": "/etc/m2pqc/public/witness-one.pem",
+          "caFile": "/var/run/secrets/m2pqc/witness/ca.crt",
+          "certificateFile": "/var/run/secrets/m2pqc/witness/tls.crt",
+          "privateKeyFile": "/var/run/secrets/m2pqc/witness/tls.key"
+        },
+        {
+          "witnessId": "witness-two",
+          "url": "https://witness-two.m2pqc-witness.svc.cluster.local",
+          "publicKeyFile": "/etc/m2pqc/public/witness-two.pem",
+          "caFile": "/var/run/secrets/m2pqc/witness/ca.crt",
+          "certificateFile": "/var/run/secrets/m2pqc/witness/tls.crt",
+          "privateKeyFile": "/var/run/secrets/m2pqc/witness/tls.key"
+        }
+      ]
+    }
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: m2pqc-production-policy
+  namespace: m2pqc-system
+data:
+  policy.json: |
+    {
+      "schemaVersion": 1,
+      "bundleVersion": "REPLACE-WITH-APPROVED-POLICY-VERSION",
+      "algorithmProfiles": {
+        "production-profile-placeholder": {
+          "developmentOnly": false,
+          "mechanism": "REVIEWED-ARTIFACT-MECHANISM",
+          "signatureFormat": "raw",
+          "keyId": "production-artifact"
+        }
+      },
+      "certificateProfiles": {
+        "production-server-placeholder": {
+          "developmentOnly": false,
+          "authorityId": "production-issuing-ca",
+          "subscriberAlgorithm": "Ed25519",
+          "allowedUsages": ["server-authentication"],
+          "allowedDnsSuffixes": ["REPLACE-WITH-APPROVED-DNS-ZONE"],
+          "allowWildcards": false,
+          "maxLifetimeSeconds": 86400,
+          "renewalRequiresNewKey": true,
+          "revocationModes": ["crl"],
+          "requiredApprovals": 2,
+          "crlFreshnessSeconds": 3600
+        }
+      },
+      "environments": {
+        "production": {
+          "allowedProjects": ["REPLACE-WITH-APPROVED-PROJECT"],
+          "allowedPurposes": ["code"],
+          "allowedRepositories": ["https://git.example.invalid/REPLACE/REPOSITORY"],
+          "trustedBuilders": ["REPLACE-WITH-PRODUCTION-BUILDER"],
+          "requiredApprovals": 2,
+          "allowSelfApproval": false,
+          "maxArtifactBytes": 10485760,
+          "maxRequestLifetimeSeconds": 3600
+        }
+      }
+    }
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: m2pqc-identity
+  namespace: m2pqc-system
+data:
+  auth.json: |
+    {
+      "issuer": "https://oidc.example.invalid/",
+      "jwksUri": "https://oidc.example.invalid/.well-known/jwks.json",
+      "audience": "m2pqc-control-plane",
+      "allowedAlgorithms": ["RS256"],
+      "maxLifetimeSeconds": 900,
+      "clockSkewSeconds": 60,
+      "bindings": [
+        {
+          "actorId": "production-ci",
+          "subject": "REPLACE-WITH-WORKLOAD-SUBJECT",
+          "clientId": "REPLACE-WITH-WORKLOAD-CLIENT",
+          "kind": "workload",
+          "tenantId": "REPLACE-WITH-TENANT",
+          "environments": ["production"],
+          "projects": ["REPLACE-WITH-APPROVED-PROJECT"],
+          "roles": ["signing-requester", "certificate-requester", "token-issuer", "token-verifier"],
+          "mtlsRequired": true
+        },
+        {
+          "actorId": "production-approver-one",
+          "subject": "REPLACE-WITH-HUMAN-SUBJECT-ONE",
+          "clientId": "REPLACE-WITH-HUMAN-CLIENT",
+          "kind": "human",
+          "tenantId": "REPLACE-WITH-TENANT",
+          "environments": ["production"],
+          "projects": ["REPLACE-WITH-APPROVED-PROJECT"],
+          "roles": ["signing-approver", "certificate-approver", "audit-reader"],
+          "mtlsRequired": false
+        },
+        {
+          "actorId": "production-approver-two",
+          "subject": "REPLACE-WITH-HUMAN-SUBJECT-TWO",
+          "clientId": "REPLACE-WITH-HUMAN-CLIENT",
+          "kind": "human",
+          "tenantId": "REPLACE-WITH-TENANT",
+          "environments": ["production"],
+          "projects": ["REPLACE-WITH-APPROVED-PROJECT"],
+          "roles": ["signing-approver", "certificate-approver", "audit-reader"],
+          "mtlsRequired": false
+        },
+        {
+          "actorId": "production-revoker",
+          "subject": "REPLACE-WITH-REVOKER-SUBJECT",
+          "clientId": "REPLACE-WITH-HUMAN-CLIENT",
+          "kind": "human",
+          "tenantId": "REPLACE-WITH-TENANT",
+          "environments": ["production"],
+          "projects": ["REPLACE-WITH-APPROVED-PROJECT"],
+          "roles": ["certificate-revoker", "audit-reader", "token-revoker", "token-verifier"],
+          "mtlsRequired": false
+        }
+      ]
+    }
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: m2pqc-hsm
+  namespace: m2pqc-system
+data:
+  hsm.json: |
+    {
+      "libraryPath": "/opt/m2pqc/hsm/REPLACE-WITH-VENDOR-LIBRARY.so",
+      "slotId": 0,
+      "tokenSerial": "REPLACE-WITH-TOKEN-SERIAL",
+      "tokenLabel": "REPLACE-WITH-TOKEN-LABEL",
+      "pinFile": "/var/run/secrets/m2pqc/hsm/pin",
+      "keys": {
+        "production-artifact": {
+          "label": "REPLACE-WITH-ARTIFACT-OBJECT-LABEL",
+          "publicKeyFile": "/etc/m2pqc/public/artifact.pem",
+          "publicKeySha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "mechanisms": {
+            "REVIEWED-ARTIFACT-MECHANISM": {
+              "mechanism": "REPLACE-WITH-REVIEWED-NUMERIC-MECHANISM",
+              "input": "message",
+              "signatureEncoding": "raw"
+            }
+          }
+        },
+        "production-transparency": {
+          "label": "REPLACE-WITH-TRANSPARENCY-OBJECT-LABEL",
+          "publicKeyFile": "/etc/m2pqc/public/transparency.pem",
+          "publicKeySha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "mechanisms": {
+            "REVIEWED-TRANSPARENCY-MECHANISM": {
+              "mechanism": "REPLACE-WITH-REVIEWED-NUMERIC-MECHANISM",
+              "input": "message",
+              "signatureEncoding": "raw"
+            }
+          }
+        },
+        "production-receipt": {
+          "label": "REPLACE-WITH-RECEIPT-OBJECT-LABEL",
+          "publicKeyFile": "/etc/m2pqc/public/receipt.pem",
+          "publicKeySha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "mechanisms": {
+            "Ed25519": {
+              "mechanism": "CKM_EDDSA",
+              "input": "message",
+              "signatureEncoding": "raw"
+            }
+          }
+        },
+        "production-ca": {
+          "label": "REPLACE-WITH-CA-OBJECT-LABEL",
+          "publicKeyFile": "/etc/m2pqc/public/ca-public.pem",
+          "publicKeySha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "mechanisms": {
+            "REVIEWED-CA-MECHANISM": {
+              "mechanism": "REPLACE-WITH-REVIEWED-NUMERIC-CA-MECHANISM",
+              "input": "message",
+              "signatureEncoding": "raw"
+            }
+          }
+        }
+      }
+    }
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: m2pqc-policy-promotion
+  namespace: m2pqc-system
+data:
+  policy-signatures.json: |
+    {
+      "policyBundleHash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "signatures": []
+    }
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: m2pqc-verifier-runtime
+  namespace: m2pqc-system
+data:
+  verifier.json: |
+    {
+      "verifierId": "production-independent-verifier",
+      "artifactResolver": {
+        "type": "oci-digest",
+        "registry": "registry.example.invalid",
+        "repository": "REPLACE/WITH/APPROVED/REPOSITORY",
+        "caFile": "/etc/m2pqc/public/registry-ca.pem",
+        "tokenFile": "/var/run/secrets/m2pqc/registry/token"
+      },
+      "artifactPublicKeyFile": "/etc/m2pqc/public/artifact.pem",
+      "artifactPublicKeySha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "trustedBuilders": {
+        "REPLACE-WITH-PRODUCTION-BUILDER": {
+          "publicKeyFile": "/etc/m2pqc/public/builder.pem",
+          "publicKeySha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      },
+      "policyFile": "/app/config/policy.json",
+      "policySecurity": {
+        "signatureFile": "/etc/m2pqc/policy-promotion/policy-signatures.json",
+        "requiredSignatures": 2,
+        "trustedSigners": {
+          "policy-signer-one": {
+            "publicKeyFile": "/etc/m2pqc/public/policy-signer-one.pem",
+            "publicKeySha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "policy-signer-two": {
+            "publicKeyFile": "/etc/m2pqc/public/policy-signer-two.pem",
+            "publicKeySha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        }
+      },
+      "tls": {
+        "certificateFile": "/var/run/secrets/m2pqc/verifier-server/tls.crt",
+        "privateKeyFile": "/var/run/secrets/m2pqc/verifier-server/tls.key",
+        "clientCaFile": "/var/run/secrets/m2pqc/verifier-server/client-ca.crt"
+      }
+    }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: m2pqc-verifier
+  namespace: m2pqc-system
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: m2pqc-control-plane
+    app.kubernetes.io/component: verifier
+  ports:
+    - name: https
+      port: 8443
+      targetPort: https
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: m2pqc-control-plane
+  namespace: m2pqc-system
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: m2pqc-control-plane
+    app.kubernetes.io/component: api
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: m2pqc-api
+  namespace: m2pqc-system
+spec:
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: m2pqc-control-plane
+      app.kubernetes.io/component: api
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: m2pqc-control-plane
+        app.kubernetes.io/part-of: m2pqc
+        app.kubernetes.io/component: api
+    spec:
+      serviceAccountName: m2pqc-control-plane
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: topology.kubernetes.io/zone
+                labelSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: m2pqc-control-plane
+                    app.kubernetes.io/component: api
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: m2pqc-control-plane
+              app.kubernetes.io/component: api
+      containers:
+        - name: api
+          image: registry.example.invalid/m2pqc/control-plane@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          imagePullPolicy: IfNotPresent
+          args: ["--root", "/app", "--host", "0.0.0.0", "--port", "8080"]
+          env:
+            - name: M2PQC_DEPLOYMENT_MODE
+              value: production
+            - name: M2PQC_AUTH_CONFIG
+              value: /etc/m2pqc/identity/auth.json
+            - name: M2PQC_RUNTIME_CONFIG
+              value: /etc/m2pqc/runtime/runtime.json
+            - name: M2PQC_HSM_CONFIG
+              value: /etc/m2pqc/hsm/hsm.json
+            - name: M2PQC_DATABASE_DSN
+              valueFrom:
+                secretKeyRef:
+                  name: m2pqc-database
+                  key: dsn
+          ports:
+            - name: http
+              containerPort: 8080
+          resources:
+            requests:
+              cpu: 250m
+              memory: 256Mi
+            limits:
+              cpu: "2"
+              memory: 1Gi
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          startupProbe:
+            httpGet:
+              path: /health/live
+              port: http
+            periodSeconds: 2
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: http
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: http
+            periodSeconds: 10
+            failureThreshold: 3
+          volumeMounts:
+            - {name: runtime, mountPath: /etc/m2pqc/runtime, readOnly: true}
+            - {name: identity, mountPath: /etc/m2pqc/identity, readOnly: true}
+            - {name: policy, mountPath: /app/config, readOnly: true}
+            - {name: hsm-config, mountPath: /etc/m2pqc/hsm, readOnly: true}
+            - {name: hsm-credential, mountPath: /var/run/secrets/m2pqc/hsm, readOnly: true}
+            - {name: public-keys, mountPath: /etc/m2pqc/public, readOnly: true}
+            - {name: witness-client-tls, mountPath: /var/run/secrets/m2pqc/witness, readOnly: true}
+            - {name: vendor-hsm, mountPath: /opt/m2pqc/hsm, readOnly: true}
+            - {name: policy-promotion, mountPath: /etc/m2pqc/policy-promotion, readOnly: true}
+            - {name: registry-credential, mountPath: /var/run/secrets/m2pqc/registry, readOnly: true}
+            - {name: verifier-client-tls, mountPath: /var/run/secrets/m2pqc/verifier-client, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: runtime
+          configMap: {name: m2pqc-runtime}
+        - name: identity
+          configMap: {name: m2pqc-identity}
+        - name: policy
+          configMap: {name: m2pqc-production-policy}
+        - name: hsm-config
+          configMap: {name: m2pqc-hsm}
+        - name: hsm-credential
+          secret: {secretName: m2pqc-hsm, defaultMode: 0440}
+        - name: public-keys
+          configMap: {name: m2pqc-release-public-keys}
+        - name: witness-client-tls
+          secret: {secretName: m2pqc-witness-client-tls, defaultMode: 0440}
+        - name: vendor-hsm
+          persistentVolumeClaim: {claimName: m2pqc-hsm-client, readOnly: true}
+        - name: policy-promotion
+          configMap: {name: m2pqc-policy-promotion}
+        - name: registry-credential
+          secret: {secretName: m2pqc-registry, defaultMode: 0440}
+        - name: verifier-client-tls
+          secret: {secretName: m2pqc-verifier-client-tls, defaultMode: 0440}
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: m2pqc-worker
+  namespace: m2pqc-system
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: m2pqc-control-plane
+      app.kubernetes.io/component: worker
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: m2pqc-control-plane
+        app.kubernetes.io/part-of: m2pqc
+        app.kubernetes.io/component: worker
+    spec:
+      serviceAccountName: m2pqc-control-plane
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 70
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: topology.kubernetes.io/zone
+                labelSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: m2pqc-control-plane
+                    app.kubernetes.io/component: worker
+      containers:
+        - name: worker
+          image: registry.example.invalid/m2pqc/control-plane@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          imagePullPolicy: IfNotPresent
+          args: ["--root", "/app", "--worker"]
+          env:
+            - name: M2PQC_DEPLOYMENT_MODE
+              value: production
+            - name: M2PQC_AUTH_CONFIG
+              value: /etc/m2pqc/identity/auth.json
+            - name: M2PQC_RUNTIME_CONFIG
+              value: /etc/m2pqc/runtime/runtime.json
+            - name: M2PQC_HSM_CONFIG
+              value: /etc/m2pqc/hsm/hsm.json
+            - name: M2PQC_DATABASE_DSN
+              valueFrom:
+                secretKeyRef:
+                  name: m2pqc-database
+                  key: dsn
+          resources:
+            requests:
+              cpu: 250m
+              memory: 256Mi
+            limits:
+              cpu: "2"
+              memory: 1Gi
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - {name: runtime, mountPath: /etc/m2pqc/runtime, readOnly: true}
+            - {name: identity, mountPath: /etc/m2pqc/identity, readOnly: true}
+            - {name: policy, mountPath: /app/config, readOnly: true}
+            - {name: hsm-config, mountPath: /etc/m2pqc/hsm, readOnly: true}
+            - {name: hsm-credential, mountPath: /var/run/secrets/m2pqc/hsm, readOnly: true}
+            - {name: public-keys, mountPath: /etc/m2pqc/public, readOnly: true}
+            - {name: witness-client-tls, mountPath: /var/run/secrets/m2pqc/witness, readOnly: true}
+            - {name: vendor-hsm, mountPath: /opt/m2pqc/hsm, readOnly: true}
+            - {name: policy-promotion, mountPath: /etc/m2pqc/policy-promotion, readOnly: true}
+            - {name: registry-credential, mountPath: /var/run/secrets/m2pqc/registry, readOnly: true}
+            - {name: verifier-client-tls, mountPath: /var/run/secrets/m2pqc/verifier-client, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: runtime
+          configMap: {name: m2pqc-runtime}
+        - name: identity
+          configMap: {name: m2pqc-identity}
+        - name: policy
+          configMap: {name: m2pqc-production-policy}
+        - name: hsm-config
+          configMap: {name: m2pqc-hsm}
+        - name: hsm-credential
+          secret: {secretName: m2pqc-hsm, defaultMode: 0440}
+        - name: public-keys
+          configMap: {name: m2pqc-release-public-keys}
+        - name: witness-client-tls
+          secret: {secretName: m2pqc-witness-client-tls, defaultMode: 0440}
+        - name: vendor-hsm
+          persistentVolumeClaim: {claimName: m2pqc-hsm-client, readOnly: true}
+        - name: policy-promotion
+          configMap: {name: m2pqc-policy-promotion}
+        - name: registry-credential
+          secret: {secretName: m2pqc-registry, defaultMode: 0440}
+        - name: verifier-client-tls
+          secret: {secretName: m2pqc-verifier-client-tls, defaultMode: 0440}
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: m2pqc-verifier
+  namespace: m2pqc-system
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: m2pqc-control-plane
+      app.kubernetes.io/component: verifier
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: m2pqc-control-plane
+        app.kubernetes.io/part-of: m2pqc
+        app.kubernetes.io/component: verifier
+    spec:
+      serviceAccountName: m2pqc-control-plane
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: verifier
+          image: registry.example.invalid/m2pqc/control-plane@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          imagePullPolicy: IfNotPresent
+          command: ["/opt/venv/bin/python", "-m", "m2pqc.remote_verifier"]
+          args: ["--config", "/etc/m2pqc/verifier/verifier.json", "--host", "0.0.0.0", "--port", "8443"]
+          ports:
+            - {name: https, containerPort: 8443}
+          resources:
+            requests: {cpu: 250m, memory: 256Mi}
+            limits: {cpu: "2", memory: 1Gi}
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          startupProbe:
+            tcpSocket: {port: https}
+            periodSeconds: 2
+            failureThreshold: 60
+          readinessProbe:
+            tcpSocket: {port: https}
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            tcpSocket: {port: https}
+            periodSeconds: 10
+            failureThreshold: 3
+          volumeMounts:
+            - {name: verifier-runtime, mountPath: /etc/m2pqc/verifier, readOnly: true}
+            - {name: policy, mountPath: /app/config, readOnly: true}
+            - {name: policy-promotion, mountPath: /etc/m2pqc/policy-promotion, readOnly: true}
+            - {name: public-keys, mountPath: /etc/m2pqc/public, readOnly: true}
+            - {name: registry-credential, mountPath: /var/run/secrets/m2pqc/registry, readOnly: true}
+            - {name: verifier-server-tls, mountPath: /var/run/secrets/m2pqc/verifier-server, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: verifier-runtime
+          configMap: {name: m2pqc-verifier-runtime}
+        - name: policy
+          configMap: {name: m2pqc-production-policy}
+        - name: policy-promotion
+          configMap: {name: m2pqc-policy-promotion}
+        - name: public-keys
+          configMap: {name: m2pqc-release-public-keys}
+        - name: registry-credential
+          secret: {secretName: m2pqc-registry, defaultMode: 0440}
+        - name: verifier-server-tls
+          secret: {secretName: m2pqc-verifier-server-tls, defaultMode: 0440}
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: m2pqc-migrations-replace-release
+  namespace: m2pqc-system
+spec:
+  backoffLimit: 0
+  completions: 1
+  parallelism: 1
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: m2pqc-migrations
+        app.kubernetes.io/part-of: m2pqc-release
+        app.kubernetes.io/component: migration
+    spec:
+      restartPolicy: Never
+      serviceAccountName: m2pqc-control-plane
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: migrations
+          image: registry.example.invalid/m2pqc/control-plane@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          imagePullPolicy: IfNotPresent
+          command: ["/opt/venv/bin/python", "-m", "m2pqc.migrations"]
+          env:
+            - name: M2PQC_DATABASE_DSN
+              valueFrom:
+                secretKeyRef:
+                  name: m2pqc-migration-database
+                  key: dsn
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: "1", memory: 512Mi}
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: m2pqc-api
+  namespace: m2pqc-system
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: m2pqc-control-plane
+      app.kubernetes.io/component: api
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+  namespace: m2pqc-system
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: trusted-edge-to-api
+  namespace: m2pqc-system
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: m2pqc-control-plane
+      app.kubernetes.io/component: api
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              m2pqc.io/trusted-edge: "true"
+          podSelector:
+            matchLabels:
+              m2pqc.io/edge: "true"
+      ports:
+        - {protocol: TCP, port: 8080}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: control-plane-dependencies
+  namespace: m2pqc-system
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: m2pqc-control-plane
+    matchExpressions:
+      - key: app.kubernetes.io/component
+        operator: In
+        values: [api, worker]
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - {protocol: UDP, port: 53}
+        - {protocol: TCP, port: 53}
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              m2pqc.io/approved-dependency: "true"
+      ports:
+        - {protocol: TCP, port: 443}
+        - {protocol: TCP, port: 5432}
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              m2pqc.io/hsm-dependency: "true"
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: migration-dependencies
+  namespace: m2pqc-system
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: m2pqc-migrations
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - {protocol: UDP, port: 53}
+        - {protocol: TCP, port: 53}
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              m2pqc.io/database-dependency: "true"
+      ports:
+        - {protocol: TCP, port: 5432}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: worker-to-independent-verifier
+  namespace: m2pqc-system
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: m2pqc-control-plane
+      app.kubernetes.io/component: verifier
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: m2pqc-control-plane
+              app.kubernetes.io/component: worker
+      ports:
+        - {protocol: TCP, port: 8443}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: independent-verifier-dependencies
+  namespace: m2pqc-system
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: m2pqc-control-plane
+      app.kubernetes.io/component: verifier
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - {protocol: UDP, port: 53}
+        - {protocol: TCP, port: 53}
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              m2pqc.io/approved-registry: "true"
+      ports:
+        - {protocol: TCP, port: 443}

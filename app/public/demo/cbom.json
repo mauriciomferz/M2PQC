@@ -1,0 +1,993 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:31ca6079-8754-4e0a-ac7e-20bc110bf2a5",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-29T20:21:36.091Z",
+    "tools": [
+      {
+        "vendor": "CSNP",
+        "name": "CryptoScan",
+        "version": "v1.4.0"
+      },
+      {
+        "vendor": "M2PQC",
+        "name": "M2PQC Exposure Toolkit",
+        "version": "0.1.0"
+      }
+    ],
+    "component": {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-inventory-summary",
+      "name": "Cryptographic Inventory Summary",
+      "description": "Migration Readiness: 29.2% (CRITICAL)"
+    },
+    "properties": [
+      {
+        "name": "m2pqc:service",
+        "value": "payments-demo"
+      },
+      {
+        "name": "m2pqc:owner",
+        "value": "identity-team@example.test"
+      },
+      {
+        "name": "m2pqc:evidence_redacted",
+        "value": "true"
+      },
+      {
+        "name": "m2pqc:report_schema",
+        "value": "1.0"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-private-key-header-0",
+      "name": "Private Key Header",
+      "description": "Exposed cryptographic material. The value is intentionally omitted.",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "state": "compromised",
+          "format": "redacted"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "keys/service.key",
+            "line": 1
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "m2pqc:finding_id",
+          "value": "m2-3b97dcd3e788dc75"
+        },
+        {
+          "name": "m2pqc:severity",
+          "value": "critical"
+        },
+        {
+          "name": "m2pqc:priority",
+          "value": "92"
+        },
+        {
+          "name": "m2pqc:environment",
+          "value": "nonprod"
+        },
+        {
+          "name": "m2pqc:service",
+          "value": "payments-demo"
+        },
+        {
+          "name": "m2pqc:owner",
+          "value": "identity-team@example.test"
+        },
+        {
+          "name": "m2pqc:quantum_risk",
+          "value": "NOT_APPLICABLE"
+        },
+        {
+          "name": "m2pqc:evidence_redacted",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-rsa-1",
+      "name": "RSA",
+      "description": "RSA algorithm detected. RSA is vulnerable to Shor's algorithm and will be broken by cryptographically relevant quantum computers.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke"
+        },
+        "oid": "1.2.840.113549.1.1.1"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/legacy.py",
+            "line": 1,
+            "symbol": "rsa"
+          },
+          {
+            "location": "src/legacy.py",
+            "line": 5,
+            "symbol": "rsa"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "m2pqc:finding_id",
+          "value": "m2-19f69f882e12ae0f"
+        },
+        {
+          "name": "m2pqc:severity",
+          "value": "critical"
+        },
+        {
+          "name": "m2pqc:priority",
+          "value": "94"
+        },
+        {
+          "name": "m2pqc:environment",
+          "value": "production"
+        },
+        {
+          "name": "m2pqc:service",
+          "value": "payments-demo"
+        },
+        {
+          "name": "m2pqc:owner",
+          "value": "platform-security@example.test"
+        },
+        {
+          "name": "m2pqc:quantum_risk",
+          "value": "VULNERABLE"
+        },
+        {
+          "name": "m2pqc:evidence_redacted",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-sha-1-2",
+      "name": "SHA-1",
+      "description": "SHA-1 detected. SHA-1 has practical collision attacks (SHAttered) and is deprecated.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/auth.ts",
+            "line": 9,
+            "symbol": "sha1"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "m2pqc:finding_id",
+          "value": "m2-a7525164e47fd508"
+        },
+        {
+          "name": "m2pqc:severity",
+          "value": "critical"
+        },
+        {
+          "name": "m2pqc:priority",
+          "value": "94"
+        },
+        {
+          "name": "m2pqc:environment",
+          "value": "production"
+        },
+        {
+          "name": "m2pqc:service",
+          "value": "payments-demo"
+        },
+        {
+          "name": "m2pqc:owner",
+          "value": "platform-security@example.test"
+        },
+        {
+          "name": "m2pqc:quantum_risk",
+          "value": "NOT_APPLICABLE"
+        },
+        {
+          "name": "m2pqc:evidence_redacted",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-rsa,-ecdsa,-eddsa,-aes-3",
+      "name": "RSA, ECDSA, EdDSA, AES",
+      "description": "JavaScript Object Signing and Encryption (Algorithms: RSA, ECDSA, EdDSA, AES)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "other",
+          "classicalSecurityLevel": 256
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "package.json",
+            "line": 1,
+            "symbol": "jose"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "m2pqc:finding_id",
+          "value": "m2-7c7df9df1a69745e"
+        },
+        {
+          "name": "m2pqc:severity",
+          "value": "medium"
+        },
+        {
+          "name": "m2pqc:priority",
+          "value": "45"
+        },
+        {
+          "name": "m2pqc:environment",
+          "value": "nonprod"
+        },
+        {
+          "name": "m2pqc:service",
+          "value": "payments-demo"
+        },
+        {
+          "name": "m2pqc:owner",
+          "value": "identity-team@example.test"
+        },
+        {
+          "name": "m2pqc:quantum_risk",
+          "value": "VULNERABLE"
+        },
+        {
+          "name": "m2pqc:evidence_redacted",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-certificate-validation-bypass-4",
+      "name": "Certificate Validation Bypass",
+      "description": "Certificate validation is disabled. Critical security vulnerability enabling MITM attacks.",
+      "cryptoProperties": {
+        "assetType": "algorithm"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/legacy.py",
+            "line": 7,
+            "symbol": "verify=False"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "m2pqc:finding_id",
+          "value": "m2-a29cc23d4b4a03f0"
+        },
+        {
+          "name": "m2pqc:severity",
+          "value": "critical"
+        },
+        {
+          "name": "m2pqc:priority",
+          "value": "100"
+        },
+        {
+          "name": "m2pqc:environment",
+          "value": "production"
+        },
+        {
+          "name": "m2pqc:service",
+          "value": "payments-demo"
+        },
+        {
+          "name": "m2pqc:owner",
+          "value": "platform-security@example.test"
+        },
+        {
+          "name": "m2pqc:quantum_risk",
+          "value": "NOT_APPLICABLE"
+        },
+        {
+          "name": "m2pqc:evidence_redacted",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-aes-5",
+      "name": "AES",
+      "description": "AES detected. AES-256 provides adequate quantum resistance. AES-128 security is reduced to 64-bit against Grover's algorithm.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "classicalSecurityLevel": 256
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/legacy.py",
+            "line": 2,
+            "symbol": "AES"
+          },
+          {
+            "location": "src/legacy.py",
+            "line": 6,
+            "symbol": "AES"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "m2pqc:finding_id",
+          "value": "m2-9981466f77196caf"
+        },
+        {
+          "name": "m2pqc:severity",
+          "value": "low"
+        },
+        {
+          "name": "m2pqc:priority",
+          "value": "29"
+        },
+        {
+          "name": "m2pqc:environment",
+          "value": "production"
+        },
+        {
+          "name": "m2pqc:service",
+          "value": "payments-demo"
+        },
+        {
+          "name": "m2pqc:owner",
+          "value": "platform-security@example.test"
+        },
+        {
+          "name": "m2pqc:quantum_risk",
+          "value": "PARTIAL"
+        },
+        {
+          "name": "m2pqc:evidence_redacted",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-python-crypto-import-6",
+      "name": "Python Crypto Import",
+      "description": "Python cryptography library import detected. Review usage for quantum-vulnerable algorithms.",
+      "cryptoProperties": {
+        "assetType": "algorithm"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/legacy.py",
+            "line": 1,
+            "symbol": "from cryptography."
+          },
+          {
+            "location": "src/legacy.py",
+            "line": 2,
+            "symbol": "from Crypto."
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "m2pqc:finding_id",
+          "value": "m2-19f69f882e12ae0f"
+        },
+        {
+          "name": "m2pqc:severity",
+          "value": "critical"
+        },
+        {
+          "name": "m2pqc:priority",
+          "value": "94"
+        },
+        {
+          "name": "m2pqc:environment",
+          "value": "production"
+        },
+        {
+          "name": "m2pqc:service",
+          "value": "payments-demo"
+        },
+        {
+          "name": "m2pqc:owner",
+          "value": "platform-security@example.test"
+        },
+        {
+          "name": "m2pqc:quantum_risk",
+          "value": "VULNERABLE"
+        },
+        {
+          "name": "m2pqc:evidence_redacted",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-hardcoded-key-size-7",
+      "name": "Hardcoded Key Size",
+      "description": "Hardcoded key size detected. Review to ensure adequate security level.",
+      "cryptoProperties": {
+        "assetType": "algorithm"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/legacy.py",
+            "line": 5,
+            "symbol": "key_size=2048"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "m2pqc:finding_id",
+          "value": "m2-e534d6d543eace69"
+        },
+        {
+          "name": "m2pqc:severity",
+          "value": "critical"
+        },
+        {
+          "name": "m2pqc:priority",
+          "value": "94"
+        },
+        {
+          "name": "m2pqc:environment",
+          "value": "production"
+        },
+        {
+          "name": "m2pqc:service",
+          "value": "payments-demo"
+        },
+        {
+          "name": "m2pqc:owner",
+          "value": "platform-security@example.test"
+        },
+        {
+          "name": "m2pqc:quantum_risk",
+          "value": "VULNERABLE"
+        },
+        {
+          "name": "m2pqc:evidence_redacted",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-ml-dsa-8",
+      "name": "ML-DSA",
+      "description": "ML-DSA (FIPS 204) post-quantum digital signature detected. This is quantum-safe.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "nistQuantumSecurityLevel": 1
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/auth.ts",
+            "line": 16,
+            "symbol": "ML-DSA-65"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "m2pqc:finding_id",
+          "value": "m2-a4144d0a44ccca6d"
+        },
+        {
+          "name": "m2pqc:severity",
+          "value": "info"
+        },
+        {
+          "name": "m2pqc:priority",
+          "value": "12"
+        },
+        {
+          "name": "m2pqc:environment",
+          "value": "production"
+        },
+        {
+          "name": "m2pqc:service",
+          "value": "payments-demo"
+        },
+        {
+          "name": "m2pqc:owner",
+          "value": "platform-security@example.test"
+        },
+        {
+          "name": "m2pqc:quantum_risk",
+          "value": "SAFE"
+        },
+        {
+          "name": "m2pqc:evidence_redacted",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto-ml-kem-9",
+      "name": "ML-KEM",
+      "description": "ML-KEM (FIPS 203) post-quantum key encapsulation detected. This is quantum-safe.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "nistQuantumSecurityLevel": 1
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/legacy.py",
+            "line": 8,
+            "symbol": "ML-KEM-768"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "m2pqc:finding_id",
+          "value": "m2-f3efe281eafd76f5"
+        },
+        {
+          "name": "m2pqc:severity",
+          "value": "info"
+        },
+        {
+          "name": "m2pqc:priority",
+          "value": "12"
+        },
+        {
+          "name": "m2pqc:environment",
+          "value": "production"
+        },
+        {
+          "name": "m2pqc:service",
+          "value": "payments-demo"
+        },
+        {
+          "name": "m2pqc:owner",
+          "value": "platform-security@example.test"
+        },
+        {
+          "name": "m2pqc:quantum_risk",
+          "value": "SAFE"
+        },
+        {
+          "name": "m2pqc:evidence_redacted",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "bom-ref": "m2pqc:m2-cd92c2ccb4cc8079",
+      "description": "A service credential appears to be stored directly in source or configuration. Its value is intentionally excluded from every report.",
+      "properties": [
+        {
+          "name": "m2pqc:finding_id",
+          "value": "m2-cd92c2ccb4cc8079"
+        },
+        {
+          "name": "m2pqc:severity",
+          "value": "critical"
+        },
+        {
+          "name": "m2pqc:priority",
+          "value": "100"
+        },
+        {
+          "name": "m2pqc:environment",
+          "value": "production"
+        },
+        {
+          "name": "m2pqc:service",
+          "value": "payments-demo"
+        },
+        {
+          "name": "m2pqc:owner",
+          "value": "platform-security@example.test"
+        },
+        {
+          "name": "m2pqc:quantum_risk",
+          "value": "NOT_APPLICABLE"
+        },
+        {
+          "name": "m2pqc:evidence_redacted",
+          "value": "true"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/auth.ts",
+            "line": 13
+          }
+        ]
+      },
+      "type": "cryptographic-asset",
+      "name": "Exposed service credential (redacted)",
+      "scope": "required",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "credential",
+          "state": "compromised",
+          "format": "redacted"
+        }
+      }
+    },
+    {
+      "bom-ref": "m2pqc:m2-5f847068c4eaf8ce",
+      "description": "ECB mode does not hide patterns across blocks and is unsuitable for general data encryption.",
+      "properties": [
+        {
+          "name": "m2pqc:finding_id",
+          "value": "m2-5f847068c4eaf8ce"
+        },
+        {
+          "name": "m2pqc:severity",
+          "value": "critical"
+        },
+        {
+          "name": "m2pqc:priority",
+          "value": "99"
+        },
+        {
+          "name": "m2pqc:environment",
+          "value": "production"
+        },
+        {
+          "name": "m2pqc:service",
+          "value": "payments-demo"
+        },
+        {
+          "name": "m2pqc:owner",
+          "value": "platform-security@example.test"
+        },
+        {
+          "name": "m2pqc:quantum_risk",
+          "value": "PARTIAL"
+        },
+        {
+          "name": "m2pqc:evidence_redacted",
+          "value": "true"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/legacy.py",
+            "line": 6
+          }
+        ]
+      },
+      "type": "cryptographic-asset",
+      "name": "AES-ECB",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ],
+          "executionEnvironment": "software-plain-ram"
+        }
+      }
+    },
+    {
+      "bom-ref": "m2pqc:m2-e725f63a000c3f47",
+      "description": "A service credential appears to be stored directly in source or configuration. Its value is intentionally excluded from every report.",
+      "properties": [
+        {
+          "name": "m2pqc:finding_id",
+          "value": "m2-e725f63a000c3f47"
+        },
+        {
+          "name": "m2pqc:severity",
+          "value": "critical"
+        },
+        {
+          "name": "m2pqc:priority",
+          "value": "92"
+        },
+        {
+          "name": "m2pqc:environment",
+          "value": "nonprod"
+        },
+        {
+          "name": "m2pqc:service",
+          "value": "payments-demo"
+        },
+        {
+          "name": "m2pqc:owner",
+          "value": "identity-team@example.test"
+        },
+        {
+          "name": "m2pqc:quantum_risk",
+          "value": "NOT_APPLICABLE"
+        },
+        {
+          "name": "m2pqc:evidence_redacted",
+          "value": "true"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "config/nonprod.env",
+            "line": 1
+          }
+        ]
+      },
+      "type": "cryptographic-asset",
+      "name": "Exposed service credential (redacted)",
+      "scope": "required",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "credential",
+          "state": "compromised",
+          "format": "redacted"
+        }
+      }
+    },
+    {
+      "bom-ref": "m2pqc:m2-d812abf943ea7656",
+      "description": "A JWT algorithm identifier selects an RSA-based signature, which is vulnerable to Shor’s algorithm.",
+      "properties": [
+        {
+          "name": "m2pqc:finding_id",
+          "value": "m2-d812abf943ea7656"
+        },
+        {
+          "name": "m2pqc:severity",
+          "value": "critical"
+        },
+        {
+          "name": "m2pqc:priority",
+          "value": "92"
+        },
+        {
+          "name": "m2pqc:environment",
+          "value": "production"
+        },
+        {
+          "name": "m2pqc:service",
+          "value": "payments-demo"
+        },
+        {
+          "name": "m2pqc:owner",
+          "value": "platform-security@example.test"
+        },
+        {
+          "name": "m2pqc:quantum_risk",
+          "value": "VULNERABLE"
+        },
+        {
+          "name": "m2pqc:evidence_redacted",
+          "value": "true"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/auth.ts",
+            "line": 5
+          }
+        ]
+      },
+      "type": "cryptographic-asset",
+      "name": "RSASSA-PKCS1-v1_5-SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "nistQuantumSecurityLevel": 0,
+          "executionEnvironment": "software-plain-ram"
+        }
+      }
+    },
+    {
+      "bom-ref": "m2pqc:m2-739ceff51ba73864",
+      "description": "A cryptography-related package appears in the resolved dependency tree. Presence alone is not a vulnerability; reachability and usage require review.",
+      "properties": [
+        {
+          "name": "m2pqc:finding_id",
+          "value": "m2-739ceff51ba73864"
+        },
+        {
+          "name": "m2pqc:severity",
+          "value": "low"
+        },
+        {
+          "name": "m2pqc:priority",
+          "value": "34"
+        },
+        {
+          "name": "m2pqc:environment",
+          "value": "nonprod"
+        },
+        {
+          "name": "m2pqc:service",
+          "value": "payments-demo"
+        },
+        {
+          "name": "m2pqc:owner",
+          "value": "identity-team@example.test"
+        },
+        {
+          "name": "m2pqc:quantum_risk",
+          "value": "UNKNOWN"
+        },
+        {
+          "name": "m2pqc:evidence_redacted",
+          "value": "true"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "package-lock.json",
+            "line": 6
+          }
+        ]
+      },
+      "type": "library",
+      "name": "jsonwebtoken",
+      "version": "9.0.2",
+      "purl": "pkg:npm/jsonwebtoken@9.0.2"
+    },
+    {
+      "bom-ref": "m2pqc:m2-3e4c126a87c05070",
+      "description": "A cryptography-related package appears in the resolved dependency tree. Presence alone is not a vulnerability; reachability and usage require review.",
+      "properties": [
+        {
+          "name": "m2pqc:finding_id",
+          "value": "m2-3e4c126a87c05070"
+        },
+        {
+          "name": "m2pqc:severity",
+          "value": "low"
+        },
+        {
+          "name": "m2pqc:priority",
+          "value": "34"
+        },
+        {
+          "name": "m2pqc:environment",
+          "value": "nonprod"
+        },
+        {
+          "name": "m2pqc:service",
+          "value": "payments-demo"
+        },
+        {
+          "name": "m2pqc:owner",
+          "value": "identity-team@example.test"
+        },
+        {
+          "name": "m2pqc:quantum_risk",
+          "value": "UNKNOWN"
+        },
+        {
+          "name": "m2pqc:evidence_redacted",
+          "value": "true"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "package-lock.json",
+            "line": 7
+          }
+        ]
+      },
+      "type": "library",
+      "name": "jose",
+      "version": "6.0.0",
+      "purl": "pkg:npm/jose@6.0.0"
+    },
+    {
+      "bom-ref": "m2pqc:m2-201c67e5bd4598f1",
+      "description": "A cryptography-related package appears in the resolved dependency tree. Presence alone is not a vulnerability; reachability and usage require review.",
+      "properties": [
+        {
+          "name": "m2pqc:finding_id",
+          "value": "m2-201c67e5bd4598f1"
+        },
+        {
+          "name": "m2pqc:severity",
+          "value": "low"
+        },
+        {
+          "name": "m2pqc:priority",
+          "value": "34"
+        },
+        {
+          "name": "m2pqc:environment",
+          "value": "nonprod"
+        },
+        {
+          "name": "m2pqc:service",
+          "value": "payments-demo"
+        },
+        {
+          "name": "m2pqc:owner",
+          "value": "identity-team@example.test"
+        },
+        {
+          "name": "m2pqc:quantum_risk",
+          "value": "UNKNOWN"
+        },
+        {
+          "name": "m2pqc:evidence_redacted",
+          "value": "true"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "package-lock.json",
+            "line": 8
+          }
+        ]
+      },
+      "type": "library",
+      "name": "elliptic",
+      "version": "6.6.1",
+      "purl": "pkg:npm/elliptic@6.6.1"
+    }
+  ],
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json"
+}

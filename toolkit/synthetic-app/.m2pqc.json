@@ -1,0 +1,15 @@
+{
+  "service": "payments-demo",
+  "owner": "identity-team@example.test",
+  "environment": "nonprod",
+  "criticality": "high",
+  "dataLifetimeYears": 12,
+  "contexts": [
+    {
+      "pattern": "src/**",
+      "environment": "production",
+      "criticality": "critical",
+      "owner": "platform-security@example.test"
+    }
+  ]
+}
