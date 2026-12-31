@@ -15,13 +15,16 @@ import {
   createSignatureOperations,
   getPqcProfile,
   runPqcSelfTest,
+  scanProject,
   writeAgilityArtifacts,
 } from '../dist/index.js'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const cli = path.join(root, 'dist', 'cli.js')
 const output = path.join(root, '.agility-test-output')
-const report = JSON.parse(fs.readFileSync(path.join(root, 'demo-output', 'report.json'), 'utf8'))
+const demoOutput = path.join(output, 'demo-output')
+const target = path.join(root, 'synthetic-app')
+let report
 let provider
 let plan
 let selfTest
@@ -44,9 +47,15 @@ function assertPrivateMaterialAbsent(value) {
   assert.equal(serialized.includes('BEGIN PUBLIC KEY'), false)
 }
 
-before(() => {
+before(async () => {
   fs.rmSync(output, { recursive: true, force: true })
   fs.mkdirSync(output, { recursive: true })
+  const demo = await scanProject({
+    target,
+    outDir: demoOutput,
+    demo: true,
+  })
+  report = demo.report
   provider = new OpenSslPqcProvider()
   plan = createMigrationPlan(report)
   selfTest = runPqcSelfTest(undefined, provider)
@@ -250,7 +259,8 @@ test('CLI self-test accepts explicit profiles and reports the real provider', ()
 
 test('CLI creates plan artifacts, performs no cutover, and rejects unknown profiles', () => {
   const directory = path.join(output, 'cli-plan')
-  const result = runCli(['agility', 'plan', 'demo-output/report.json', '--out', directory])
+  const reportPath = path.relative(root, path.join(demoOutput, 'report.json'))
+  const result = runCli(['agility', 'plan', reportPath, '--out', directory])
   assert.equal(result.status, 0, result.stderr)
   assert.match(result.stdout, /3 replacement\(s\), 1 manual review item\(s\)/)
   assert.match(result.stdout, /No source files were rewritten and no production cutover was performed/)
