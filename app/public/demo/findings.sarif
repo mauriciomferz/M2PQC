@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "M2PQC Exposure Toolkit",
-          "version": "0.1.0",
+          "version": "0.3.0",
           "informationUri": "https://cyclonedx.org/capabilities/cbom/",
           "rules": [
             {
@@ -126,29 +126,6 @@
               }
             },
             {
-              "id": "KEY-001",
-              "name": "PrivateKeyHeader",
-              "shortDescription": {
-                "text": "Private Key Header"
-              },
-              "fullDescription": {
-                "text": "Private key found in source code. This is a critical security issue."
-              },
-              "help": {
-                "text": "Remove private keys from source code. Use secure key management (HSM, vault).",
-                "markdown": "**Action:** Remove private keys from source code. Use secure key management (HSM, vault)."
-              },
-              "properties": {
-                "tags": [
-                  "Secret Detection",
-                  "NOT_APPLICABLE",
-                  "secret",
-                  "key",
-                  "critical"
-                ]
-              }
-            },
-            {
               "id": "M2-JWT-RSA-001",
               "name": "JWTprotectedbyanRSAsignature",
               "shortDescription": {
@@ -240,9 +217,9 @@
             },
             {
               "id": "M2-DEPENDENCY-001",
-              "name": "Resolvedcryptographicdependencyjsonwebtoken",
+              "name": "Resolvedcryptographicdependencynoblecurves",
               "shortDescription": {
-                "text": "Resolved cryptographic dependency: jsonwebtoken"
+                "text": "Resolved cryptographic dependency: @noble/curves"
               },
               "fullDescription": {
                 "text": "A cryptography-related package appears in the resolved dependency tree. Presence alone is not a vulnerability; reachability and usage require review."
@@ -617,43 +594,6 @@
           }
         },
         {
-          "ruleId": "KEY-001",
-          "level": "error",
-          "message": {
-            "text": "Private Key Header. Remove private keys from source code. Use secure key management (HSM, vault)."
-          },
-          "rank": 92,
-          "partialFingerprints": {
-            "m2pqcFindingId": "m2-3b97dcd3e788dc75"
-          },
-          "locations": [
-            {
-              "physicalLocation": {
-                "artifactLocation": {
-                  "uri": "keys/service.key"
-                },
-                "region": {
-                  "startLine": 1,
-                  "startColumn": 1,
-                  "snippet": {
-                    "text": "[PRIVATE KEY MATERIAL REDACTED]"
-                  }
-                }
-              }
-            }
-          ],
-          "properties": {
-            "severity": "critical",
-            "priority": 92,
-            "environment": "nonprod",
-            "service": "payments-demo",
-            "owner": "identity-team@example.test",
-            "quantumRisk": "NOT_APPLICABLE",
-            "status": "new",
-            "evidenceRedacted": true
-          }
-        },
-        {
           "ruleId": "M2-JWT-RSA-001",
           "level": "error",
           "message": {
@@ -805,11 +745,11 @@
           "ruleId": "M2-DEPENDENCY-001",
           "level": "note",
           "message": {
-            "text": "Resolved cryptographic dependency: jsonwebtoken. Map signing, verification, encryption, and key-establishment paths through this dependency and check for PQC-capable versions or wrappers."
+            "text": "Resolved cryptographic dependency: @noble/curves. Map signing, verification, encryption, and key-establishment paths through this dependency and check for PQC-capable versions or wrappers."
           },
           "rank": 34,
           "partialFingerprints": {
-            "m2pqcFindingId": "m2-739ceff51ba73864"
+            "m2pqcFindingId": "m2-3b8a9f5dc4d54d90"
           },
           "locations": [
             {
@@ -818,10 +758,10 @@
                   "uri": "package-lock.json"
                 },
                 "region": {
-                  "startLine": 6,
+                  "startLine": 14,
                   "startColumn": 1,
                   "snippet": {
-                    "text": "Resolved dependency: jsonwebtoken@9.0.2"
+                    "text": "Resolved dependency: @noble/curves@2.5.2"
                   }
                 }
               }
@@ -846,7 +786,7 @@
           },
           "rank": 34,
           "partialFingerprints": {
-            "m2pqcFindingId": "m2-3e4c126a87c05070"
+            "m2pqcFindingId": "m2-86442c93932d4bdd"
           },
           "locations": [
             {
@@ -855,7 +795,7 @@
                   "uri": "package-lock.json"
                 },
                 "region": {
-                  "startLine": 7,
+                  "startLine": 41,
                   "startColumn": 1,
                   "snippet": {
                     "text": "Resolved dependency: jose@6.0.0"
@@ -879,11 +819,11 @@
           "ruleId": "M2-DEPENDENCY-001",
           "level": "note",
           "message": {
-            "text": "Resolved cryptographic dependency: elliptic. Map signing, verification, encryption, and key-establishment paths through this dependency and check for PQC-capable versions or wrappers."
+            "text": "Resolved cryptographic dependency: jsonwebtoken. Map signing, verification, encryption, and key-establishment paths through this dependency and check for PQC-capable versions or wrappers."
           },
           "rank": 34,
           "partialFingerprints": {
-            "m2pqcFindingId": "m2-201c67e5bd4598f1"
+            "m2pqcFindingId": "m2-a47bae8e11df5093"
           },
           "locations": [
             {
@@ -892,10 +832,10 @@
                   "uri": "package-lock.json"
                 },
                 "region": {
-                  "startLine": 8,
+                  "startLine": 44,
                   "startColumn": 1,
                   "snippet": {
-                    "text": "Resolved dependency: elliptic@6.6.1"
+                    "text": "Resolved dependency: jsonwebtoken@9.0.2"
                   }
                 }
               }
@@ -1138,7 +1078,7 @@
       "invocations": [
         {
           "executionSuccessful": true,
-          "endTimeUtc": "2026-12-29T20:21:36.091Z"
+          "endTimeUtc": "2026-12-31T20:05:42.163Z"
         }
       ],
       "properties": {

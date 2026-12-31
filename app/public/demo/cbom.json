@@ -1,27 +1,27 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:31ca6079-8754-4e0a-ac7e-20bc110bf2a5",
+  "serialNumber": "urn:uuid:4ed4955f-d025-4a9b-8ecb-4ae05815725c",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-29T20:21:36.091Z",
+    "timestamp": "2026-12-31T20:05:42.163Z",
     "tools": [
       {
         "vendor": "CSNP",
         "name": "CryptoScan",
-        "version": "v1.4.0"
+        "version": "v1.4.0+m2pqc.unicode-context.1"
       },
       {
         "vendor": "M2PQC",
         "name": "M2PQC Exposure Toolkit",
-        "version": "0.1.0"
+        "version": "0.3.0"
       }
     ],
     "component": {
       "type": "cryptographic-asset",
       "bom-ref": "crypto-inventory-summary",
       "name": "Cryptographic Inventory Summary",
-      "description": "Migration Readiness: 29.2% (CRITICAL)"
+      "description": "Migration Readiness: 31.7% (CRITICAL)"
     },
     "properties": [
       {
@@ -45,63 +45,7 @@
   "components": [
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-private-key-header-0",
-      "name": "Private Key Header",
-      "description": "Exposed cryptographic material. The value is intentionally omitted.",
-      "cryptoProperties": {
-        "assetType": "related-crypto-material",
-        "relatedCryptoMaterialProperties": {
-          "type": "private-key",
-          "state": "compromised",
-          "format": "redacted"
-        }
-      },
-      "evidence": {
-        "occurrences": [
-          {
-            "location": "keys/service.key",
-            "line": 1
-          }
-        ]
-      },
-      "properties": [
-        {
-          "name": "m2pqc:finding_id",
-          "value": "m2-3b97dcd3e788dc75"
-        },
-        {
-          "name": "m2pqc:severity",
-          "value": "critical"
-        },
-        {
-          "name": "m2pqc:priority",
-          "value": "92"
-        },
-        {
-          "name": "m2pqc:environment",
-          "value": "nonprod"
-        },
-        {
-          "name": "m2pqc:service",
-          "value": "payments-demo"
-        },
-        {
-          "name": "m2pqc:owner",
-          "value": "identity-team@example.test"
-        },
-        {
-          "name": "m2pqc:quantum_risk",
-          "value": "NOT_APPLICABLE"
-        },
-        {
-          "name": "m2pqc:evidence_redacted",
-          "value": "true"
-        }
-      ]
-    },
-    {
-      "type": "cryptographic-asset",
-      "bom-ref": "crypto-rsa-1",
+      "bom-ref": "crypto-rsa-0",
       "name": "RSA",
       "description": "RSA algorithm detected. RSA is vulnerable to Shor's algorithm and will be broken by cryptographically relevant quantum computers.",
       "cryptoProperties": {
@@ -162,7 +106,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-sha-1-2",
+      "bom-ref": "crypto-sha-1-1",
       "name": "SHA-1",
       "description": "SHA-1 detected. SHA-1 has practical collision attacks (SHAttered) and is deprecated.",
       "cryptoProperties": {
@@ -217,7 +161,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-rsa,-ecdsa,-eddsa,-aes-3",
+      "bom-ref": "crypto-rsa,-ecdsa,-eddsa,-aes-2",
       "name": "RSA, ECDSA, EdDSA, AES",
       "description": "JavaScript Object Signing and Encryption (Algorithms: RSA, ECDSA, EdDSA, AES)",
       "cryptoProperties": {
@@ -273,7 +217,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-certificate-validation-bypass-4",
+      "bom-ref": "crypto-certificate-validation-bypass-3",
       "name": "Certificate Validation Bypass",
       "description": "Certificate validation is disabled. Critical security vulnerability enabling MITM attacks.",
       "cryptoProperties": {
@@ -325,7 +269,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-aes-5",
+      "bom-ref": "crypto-aes-4",
       "name": "AES",
       "description": "AES detected. AES-256 provides adequate quantum resistance. AES-128 security is reduced to 64-bit against Grover's algorithm.",
       "cryptoProperties": {
@@ -386,7 +330,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-python-crypto-import-6",
+      "bom-ref": "crypto-python-crypto-import-5",
       "name": "Python Crypto Import",
       "description": "Python cryptography library import detected. Review usage for quantum-vulnerable algorithms.",
       "cryptoProperties": {
@@ -443,7 +387,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-hardcoded-key-size-7",
+      "bom-ref": "crypto-hardcoded-key-size-6",
       "name": "Hardcoded Key Size",
       "description": "Hardcoded key size detected. Review to ensure adequate security level.",
       "cryptoProperties": {
@@ -495,7 +439,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-ml-dsa-8",
+      "bom-ref": "crypto-ml-dsa-7",
       "name": "ML-DSA",
       "description": "ML-DSA (FIPS 204) post-quantum digital signature detected. This is quantum-safe.",
       "cryptoProperties": {
@@ -551,7 +495,7 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto-ml-kem-9",
+      "bom-ref": "crypto-ml-kem-8",
       "name": "ML-KEM",
       "description": "ML-KEM (FIPS 203) post-quantum key encapsulation detected. This is quantum-safe.",
       "cryptoProperties": {
@@ -839,12 +783,12 @@
       }
     },
     {
-      "bom-ref": "m2pqc:m2-739ceff51ba73864",
+      "bom-ref": "m2pqc:m2-3b8a9f5dc4d54d90",
       "description": "A cryptography-related package appears in the resolved dependency tree. Presence alone is not a vulnerability; reachability and usage require review.",
       "properties": [
         {
           "name": "m2pqc:finding_id",
-          "value": "m2-739ceff51ba73864"
+          "value": "m2-3b8a9f5dc4d54d90"
         },
         {
           "name": "m2pqc:severity",
@@ -879,22 +823,22 @@
         "occurrences": [
           {
             "location": "package-lock.json",
-            "line": 6
+            "line": 14
           }
         ]
       },
       "type": "library",
-      "name": "jsonwebtoken",
-      "version": "9.0.2",
-      "purl": "pkg:npm/jsonwebtoken@9.0.2"
+      "name": "@noble/curves",
+      "version": "2.5.2",
+      "purl": "pkg:npm/%40noble%2Fcurves@2.5.2"
     },
     {
-      "bom-ref": "m2pqc:m2-3e4c126a87c05070",
+      "bom-ref": "m2pqc:m2-86442c93932d4bdd",
       "description": "A cryptography-related package appears in the resolved dependency tree. Presence alone is not a vulnerability; reachability and usage require review.",
       "properties": [
         {
           "name": "m2pqc:finding_id",
-          "value": "m2-3e4c126a87c05070"
+          "value": "m2-86442c93932d4bdd"
         },
         {
           "name": "m2pqc:severity",
@@ -929,7 +873,7 @@
         "occurrences": [
           {
             "location": "package-lock.json",
-            "line": 7
+            "line": 41
           }
         ]
       },
@@ -939,12 +883,12 @@
       "purl": "pkg:npm/jose@6.0.0"
     },
     {
-      "bom-ref": "m2pqc:m2-201c67e5bd4598f1",
+      "bom-ref": "m2pqc:m2-a47bae8e11df5093",
       "description": "A cryptography-related package appears in the resolved dependency tree. Presence alone is not a vulnerability; reachability and usage require review.",
       "properties": [
         {
           "name": "m2pqc:finding_id",
-          "value": "m2-201c67e5bd4598f1"
+          "value": "m2-a47bae8e11df5093"
         },
         {
           "name": "m2pqc:severity",
@@ -979,14 +923,14 @@
         "occurrences": [
           {
             "location": "package-lock.json",
-            "line": 8
+            "line": 44
           }
         ]
       },
       "type": "library",
-      "name": "elliptic",
-      "version": "6.6.1",
-      "purl": "pkg:npm/elliptic@6.6.1"
+      "name": "jsonwebtoken",
+      "version": "9.0.2",
+      "purl": "pkg:npm/jsonwebtoken@9.0.2"
     }
   ],
   "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json"

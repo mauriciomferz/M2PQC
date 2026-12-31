@@ -1,16 +1,16 @@
 # M2PQC exposure remediation plan
 
-**Service:** payments-demo  
-**Default owner:** identity-team@example.test  
-**Scanned:** 2026-12-29T20:21:36.091Z  
+**Service:** payments-demo
+**Default owner:** identity-team@example.test
+**Scanned:** 2026-12-31T20:05:42.163Z
 **Evidence handling:** Credential values are redacted and omitted from all artifacts.
 
 ## Posture
 
-- 3 exposed credential finding(s)
-- 10 critical and 0 high finding(s)
+- 2 exposed credential finding(s)
+- 9 critical and 0 high finding(s)
 - 4 quantum-vulnerable finding(s)
-- 21 new and 0 resolved finding(s) against the supplied baseline
+- 20 new and 0 resolved finding(s) against the supplied baseline
 - CycloneDX 1.6 validation: **passed**
 
 ## 1. Contain immediately
@@ -23,7 +23,6 @@ Rotate exposed credentials before starting a long-term PQC migration. Review usa
 | CRITICAL | 100 | Certificate Validation Bypass | src/legacy.py:7 | platform-security@example.test | Enable certificate validation immediately. Use proper CA certificates for verification. |
 | CRITICAL | 94 | SHA-1 Hash Function | src/auth.ts:9 | platform-security@example.test | Replace with SHA-256 or SHA-3. |
 | CRITICAL | 92 | Exposed service API credential | config/nonprod.env:1 | identity-team@example.test | Revoke or rotate the credential, remove it from source and history, move it to an approved secrets manager, and review recent usage for misuse. |
-| CRITICAL | 92 | Private Key Header | keys/service.key:1 | identity-team@example.test | Remove private keys from source code. Use secure key management (HSM, vault). |
 
 
 ## 2. Fix classical cryptographic weaknesses
@@ -51,9 +50,9 @@ Prioritize long-lived signatures, authentication trust, firmware or release sign
 |---|---:|---|---|---|---|
 | CRITICAL | 99 | AES used in ECB mode | src/legacy.py:6 | platform-security@example.test | Replace ECB with an authenticated encryption mode such as AES-GCM, using unique nonces and a reviewed key-management design. |
 | CRITICAL | 92 | Review PQC token transport size | src/auth.ts:17 | platform-security@example.test | Measure the complete signed token and header size. Prefer reference-based sessions for cookies or explicitly validated header limits; test browsers, proxies, and ingress tiers. |
-| LOW | 34 | Resolved cryptographic dependency: jsonwebtoken | package-lock.json:6 | identity-team@example.test | Map signing, verification, encryption, and key-establishment paths through this dependency and check for PQC-capable versions or wrappers. |
-| LOW | 34 | Resolved cryptographic dependency: jose | package-lock.json:7 | identity-team@example.test | Map signing, verification, encryption, and key-establishment paths through this dependency and check for PQC-capable versions or wrappers. |
-| LOW | 34 | Resolved cryptographic dependency: elliptic | package-lock.json:8 | identity-team@example.test | Map signing, verification, encryption, and key-establishment paths through this dependency and check for PQC-capable versions or wrappers. |
+| LOW | 34 | Resolved cryptographic dependency: @noble/curves | package-lock.json:14 | identity-team@example.test | Map signing, verification, encryption, and key-establishment paths through this dependency and check for PQC-capable versions or wrappers. |
+| LOW | 34 | Resolved cryptographic dependency: jose | package-lock.json:41 | identity-team@example.test | Map signing, verification, encryption, and key-establishment paths through this dependency and check for PQC-capable versions or wrappers. |
+| LOW | 34 | Resolved cryptographic dependency: jsonwebtoken | package-lock.json:44 | identity-team@example.test | Map signing, verification, encryption, and key-establishment paths through this dependency and check for PQC-capable versions or wrappers. |
 | LOW | 29 | AES Algorithm | src/legacy.py:2 | platform-security@example.test | Use AES-256 for quantum resistance. Avoid AES-ECB mode. |
 | LOW | 29 | AES Algorithm | src/legacy.py:6 | platform-security@example.test | Use AES-256 for quantum resistance. Avoid AES-ECB mode. |
 | LOW | 15 | Python Crypto Import | src/legacy.py:1 | platform-security@example.test | Audit crypto operations in this file for quantum vulnerability. |

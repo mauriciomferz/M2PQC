@@ -93,10 +93,10 @@ test('classifies JWT, ECB, PQC transport, and resolved dependencies', () => {
   assert.equal(jwt.primitive, 'signature')
   assert.equal(jwt.quantumRisk, 'VULNERABLE')
   assert.equal(jwt.purpose, 'authentication')
-  const elliptic = initial.report.findings.find((finding) => finding.title === 'Resolved cryptographic dependency: elliptic')
-  assert.ok(elliptic)
-  assert.equal(elliptic.dependencyVersion, '6.6.1')
-  assert.equal(elliptic.file, 'package-lock.json')
+  const nobleCurves = initial.report.findings.find((finding) => finding.title === 'Resolved cryptographic dependency: @noble/curves')
+  assert.ok(nobleCurves)
+  assert.equal(nobleCurves.dependencyVersion, '2.5.2')
+  assert.equal(nobleCurves.file, 'package-lock.json')
 })
 
 test('applies top-level and path-specific ownership and criticality', () => {
