@@ -30,7 +30,7 @@
     "validate:demo": "node dist/cli.js validate demo-output/cbom.json",
     "qualify": "npm run build && node dist/cli.js qualify all --out qualification/output",
     "vectors:check": "node scripts/fetch-nist-vectors.mjs --check",
-    "ci": "npm run vectors:check && npm run qualify && npm test && npm audit --omit=dev"
+    "ci": "npm run setup && npm run demo && npm run vectors:check && npm run qualify && npm test && npm audit --omit=dev"
   },
   "dependencies": {
     "ajv": "^8.17.1",

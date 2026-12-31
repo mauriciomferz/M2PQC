@@ -37,6 +37,12 @@ jobs:
         working-directory: toolkit
         run: npm ci
 
+      - name: Install the qualified Go runtime
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.x'
+          cache-dependency-path: toolkit/engine/cryptoscan/go.sum
+
       - name: Run the blocking qualification gate
         working-directory: toolkit
         run: npm run ci
