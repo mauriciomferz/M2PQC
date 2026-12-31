@@ -2,15 +2,15 @@
   "schemaVersion": "1.0",
   "tool": {
     "name": "M2PQC Exposure Toolkit",
-    "version": "0.1.0",
+    "version": "0.3.0",
     "engines": [
       {
         "name": "CryptoScan",
-        "version": "v1.4.0"
+        "version": "v1.4.0+m2pqc.unicode-context.1"
       },
       {
         "name": "M2PQC supplemental analysis",
-        "version": "0.1.0"
+        "version": "0.3.0"
       }
     ]
   },
@@ -23,38 +23,38 @@
     "dataLifetimeYears": 12
   },
   "scan": {
-    "target": "/Users/mauricio_ff/Documents/kimi/Workspaces/M2PQC/toolkit/synthetic-app",
-    "startedAt": "2026-12-29T20:21:36.069Z",
-    "completedAt": "2026-12-29T20:21:36.091Z",
-    "durationMs": 22,
-    "filesScanned": 6,
-    "supplementalFilesScanned": 7,
-    "filesSkipped": 0,
-    "linesScanned": 46,
-    "bytesScanned": 1556,
+    "target": "/root/M2PQC/toolkit/synthetic-app",
+    "startedAt": "2026-12-31T20:05:42.113Z",
+    "completedAt": "2026-12-31T20:05:42.163Z",
+    "durationMs": 50,
+    "filesScanned": 5,
+    "supplementalFilesScanned": 6,
+    "filesSkipped": 1,
+    "linesScanned": 43,
+    "bytesScanned": 1496,
     "languages": {
       "json": 2,
       "python": 1,
       "typescript": 1,
-      "unknown": 2
+      "unknown": 1
     }
   },
   "summary": {
-    "totalFindings": 21,
-    "newFindings": 21,
+    "totalFindings": 20,
+    "newFindings": 20,
     "resolvedFindings": 0,
-    "exposedSecrets": 3,
+    "exposedSecrets": 2,
     "productionFindings": 15,
     "uniqueAlgorithms": 8,
     "bySeverity": {
-      "critical": 10,
+      "critical": 9,
       "high": 0,
       "medium": 2,
       "low": 7,
       "info": 2
     },
     "byQuantumRisk": {
-      "NOT_APPLICABLE": 6,
+      "NOT_APPLICABLE": 5,
       "PARTIAL": 3,
       "VULNERABLE": 4,
       "UNKNOWN": 6,
@@ -66,7 +66,6 @@
       "Weak Cryptographic Mode": 1,
       "Deprecated Hash": 1,
       "Asymmetric Encryption": 2,
-      "Secret Detection": 1,
       "Signature Exposure": 1,
       "Token Transport": 1,
       "dependency": 1,
@@ -323,39 +322,6 @@
       "status": "new"
     },
     {
-      "id": "m2-3b97dcd3e788dc75",
-      "source": "cryptoscan",
-      "ruleId": "KEY-001",
-      "title": "Private Key Header",
-      "category": "Secret Detection",
-      "kind": "secret",
-      "file": "keys/service.key",
-      "line": 1,
-      "column": 1,
-      "evidence": "[PRIVATE KEY MATERIAL REDACTED]",
-      "purpose": "general",
-      "quantumRisk": "NOT_APPLICABLE",
-      "severity": "critical",
-      "priority": 92,
-      "confidence": "MEDIUM",
-      "service": "payments-demo",
-      "owner": "identity-team@example.test",
-      "environment": "nonprod",
-      "criticality": "high",
-      "dataLifetimeYears": 12,
-      "description": "Private key found in source code. This is a critical security issue.",
-      "remediation": "Remove private keys from source code. Use secure key management (HSM, vault).",
-      "impact": "Critical: Exposed cryptographic secrets can lead to complete system compromise",
-      "effort": "Immediate action required - rotate secrets and remove from code",
-      "tags": [
-        "secret",
-        "key",
-        "critical"
-      ],
-      "references": [],
-      "status": "new"
-    },
-    {
       "id": "m2-d812abf943ea7656",
       "source": "m2pqc",
       "ruleId": "M2-JWT-RSA-001",
@@ -486,16 +452,16 @@
       "status": "new"
     },
     {
-      "id": "m2-739ceff51ba73864",
+      "id": "m2-3b8a9f5dc4d54d90",
       "source": "m2pqc",
       "ruleId": "M2-DEPENDENCY-001",
-      "title": "Resolved cryptographic dependency: jsonwebtoken",
+      "title": "Resolved cryptographic dependency: @noble/curves",
       "category": "Resolved Crypto Dependency",
       "kind": "dependency",
       "file": "package-lock.json",
-      "line": 6,
+      "line": 14,
       "column": 1,
-      "evidence": "Resolved dependency: jsonwebtoken@9.0.2",
+      "evidence": "Resolved dependency: @noble/curves@2.5.2",
       "quantumRisk": "UNKNOWN",
       "severity": "low",
       "priority": 34,
@@ -513,17 +479,17 @@
       ],
       "references": [],
       "status": "new",
-      "dependencyVersion": "9.0.2"
+      "dependencyVersion": "2.5.2"
     },
     {
-      "id": "m2-3e4c126a87c05070",
+      "id": "m2-86442c93932d4bdd",
       "source": "m2pqc",
       "ruleId": "M2-DEPENDENCY-001",
       "title": "Resolved cryptographic dependency: jose",
       "category": "Resolved Crypto Dependency",
       "kind": "dependency",
       "file": "package-lock.json",
-      "line": 7,
+      "line": 41,
       "column": 1,
       "evidence": "Resolved dependency: jose@6.0.0",
       "quantumRisk": "UNKNOWN",
@@ -546,16 +512,16 @@
       "dependencyVersion": "6.0.0"
     },
     {
-      "id": "m2-201c67e5bd4598f1",
+      "id": "m2-a47bae8e11df5093",
       "source": "m2pqc",
       "ruleId": "M2-DEPENDENCY-001",
-      "title": "Resolved cryptographic dependency: elliptic",
+      "title": "Resolved cryptographic dependency: jsonwebtoken",
       "category": "Resolved Crypto Dependency",
       "kind": "dependency",
       "file": "package-lock.json",
-      "line": 8,
+      "line": 44,
       "column": 1,
-      "evidence": "Resolved dependency: elliptic@6.6.1",
+      "evidence": "Resolved dependency: jsonwebtoken@9.0.2",
       "quantumRisk": "UNKNOWN",
       "severity": "low",
       "priority": 34,
@@ -573,7 +539,7 @@
       ],
       "references": [],
       "status": "new",
-      "dependencyVersion": "6.6.1"
+      "dependencyVersion": "9.0.2"
     },
     {
       "id": "m2-9981466f77196caf",
@@ -788,9 +754,9 @@
   ],
   "resolved": [],
   "coverage": {
-    "engineFilesScanned": 6,
-    "supplementalFilesScanned": 7,
-    "skippedFiles": 0,
+    "engineFilesScanned": 5,
+    "supplementalFilesScanned": 6,
+    "skippedFiles": 1,
     "limitations": [
       "Static source discovery does not prove runtime reachability or enumerate unmanaged KMS/HSM assets.",
       "CryptoScan v1.4.0 does not detect standalone DSA; compound identifiers and unsupported APIs can be missed.",

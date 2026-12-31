@@ -252,9 +252,9 @@ for (const [width, height, name] of [
   await page.getByRole('button', { name: 'Clear', exact: true }).click()
 
   const search = page.getByLabel('Search findings')
-  await search.fill('elliptic')
+  await search.fill('@noble/curves')
   assert.equal(await page.locator('.finding-item').count(), 1)
-  assert.match(await page.locator('.finding-item').innerText(), /6\.6\.1|elliptic/)
+  assert.match(await page.locator('.finding-item').innerText(), /2\.5\.2|@noble\/curves/)
   await search.fill('M2-SECRET-001')
   assert.equal(await page.locator('.finding-item').count(), 2)
   await page.locator('.finding-row').first().click()
