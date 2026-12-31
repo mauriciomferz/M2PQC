@@ -1,5 +1,8 @@
 # M2PQC
 
+[![Release v0.3.0](https://img.shields.io/badge/release-v0.3.0-0E7C7B)](https://github.com/mauriciomferz/M2PQC/releases/tag/v0.3.0)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-45566A)](LICENSE)
+
 **Migrate to Post Quantum Cryptography.** A local first toolkit that finds the cryptography
 quantum computers will break in your own code and configuration, ranks the work, plans the
 move to the NIST standards FIPS 203, FIPS 204 and FIPS 205, and proves the result with
