@@ -11,6 +11,8 @@ auditable evidence.
 It is not a new algorithm and not a hosted service. Everything runs on your machine, over
 your repositories, with keys and data staying where you choose.
 
+![M2PQC demo: scan a repository, then generate a FIPS 203/204/205 migration plan](assets/demo.gif)
+
 ## What is in this repository
 
 | Path | What it is |
