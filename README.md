@@ -1,6 +1,6 @@
 # M2PQC
 
-[![Release v0.3.0](https://img.shields.io/badge/release-v0.3.0-0E7C7B)](https://github.com/mauriciomferz/M2PQC/releases/tag/v0.3.0)
+[![Release v0.3.0](https://img.shields.io/badge/release-v0.3.1-0E7C7B)](https://github.com/mauriciomferz/M2PQC/releases/tag/v0.3.1)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-45566A)](LICENSE)
 
 **Migrate to Post Quantum Cryptography.** A local first toolkit that finds the cryptography
@@ -109,5 +109,5 @@ Reproducible from this repository (see the qualification commands above):
 
 ## Status
 
-Local release **v0.3.0**, packaged and checksum verified, not published to any package
+Local release **v0.3.1**, packaged and checksum verified, not published to any package
 registry. Private repository, proprietary license; see `LICENSE`.

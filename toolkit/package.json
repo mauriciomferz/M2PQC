@@ -1,6 +1,6 @@
 {
   "name": "@m2pqc/exposure-toolkit",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "type": "module",
   "description": "Local-first cryptographic exposure discovery, CBOM enrichment, and remediation toolkit",
