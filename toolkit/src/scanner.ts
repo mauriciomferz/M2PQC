@@ -36,6 +36,26 @@ function formatBytes(bytes: number): string {
   return `${bytes} bytes`
 }
 
+// The CryptoScan engine matches exclusions with Go's filepath.Match against the
+// directory name, the target-relative path, and file basenames. filepath.Match has
+// no recursive `**` operator, so a minimatch like `**\/node_modules/**` never
+// matches there. Derive the single-segment equivalents the engine can honor
+// (`node_modules`, `dist`, `m2pqc-results*`) while keeping the original patterns
+// for the supplemental scanner's minimatch evaluation.
+function engineCompatibleExclusions(patterns: string[]): string[] {
+  const derived: string[] = []
+  for (const pattern of patterns) {
+    derived.push(pattern)
+    const segments = pattern.split('/')
+    if (segments.includes('**')) {
+      for (const segment of segments) {
+        if (segment && segment !== '**') derived.push(segment)
+      }
+    }
+  }
+  return [...new Set(derived)]
+}
+
 function scannerExclusions(target: string, outDir: string, configured: string[]): string[] {
   const relative = path.relative(target, outDir)
   if (!relative) throw new Error('The artifact output directory must not be the scan target. Choose a separate --out directory.')
@@ -45,7 +65,7 @@ function scannerExclusions(target: string, outDir: string, configured: string[])
     const outputPattern = relative.split(path.sep).join('/')
     exclusions.push(outputPattern, `${outputPattern}/**`)
   }
-  return [...new Set(exclusions)]
+  return engineCompatibleExclusions(exclusions)
 }
 
 function executeCryptoScan(
